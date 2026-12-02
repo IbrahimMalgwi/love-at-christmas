@@ -1,7 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { Modal, Skeleton } from '../../components/ui';
+import { useFeedback } from '../../components/ui/Feedback';
 import { firestoreService, collections } from '../../services/firestore';
 
 const FAQManager = () => {
+    const { notify, confirmAction } = useFeedback();
     const [faqs, setFaqs] = useState([]);
     const [loading, setLoading] = useState(true);
     const [showForm, setShowForm] = useState(false);
@@ -54,7 +57,7 @@ const FAQManager = () => {
             fetchFAQs();
         } catch (error) {
             console.error('Error saving FAQ:', error);
-            alert('Failed to save FAQ: ' + error.message);
+            notify('Failed to save FAQ: ' + error.message);
         }
     };
 
@@ -81,28 +84,28 @@ const FAQManager = () => {
     };
 
     const handleDelete = async (id) => {
-        if (!window.confirm('Are you sure you want to delete this FAQ?')) return;
+        if (!await confirmAction('Are you sure you want to delete this FAQ?')) return;
 
         try {
             await firestoreService.delete(collections.FAQS, id);
             fetchFAQs();
         } catch (error) {
             console.error('Error deleting FAQ:', error);
-            alert('Failed to delete FAQ: ' + error.message);
+            notify('Failed to delete FAQ: ' + error.message);
         }
     };
 
     if (loading) {
-        return <div>Loading FAQs...</div>;
+        return <Skeleton label="Loading FAQs" />;
     }
 
     return (
         <div className="space-y-6">
-            <div className="flex justify-between items-center">
-                <h2 className="text-2xl font-bold text-gray-900">FAQ Management</h2>
+            <div className="flex flex-wrap justify-between items-center gap-3">
+                <h2 className="text-2xl font-bold text-ink">FAQ Management</h2>
                 <button
                     onClick={() => setShowForm(true)}
-                    className="bg-red-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-red-700"
+                    className="bg-[#9f2345] text-white px-4 py-2 rounded-lg font-medium hover:bg-[#811939]"
                 >
                     Add New FAQ
                 </button>
@@ -110,19 +113,19 @@ const FAQManager = () => {
 
             {/* Add/Edit Form */}
             {showForm && (
-                <div className="bg-white p-6 rounded-lg shadow-md">
+                <Modal label={editingFaq ? "Edit FAQ" : "Add FAQ"} onClose={resetForm}>
                     <h3 className="text-lg font-semibold mb-4">
                         {editingFaq ? 'Edit FAQ' : 'Add New FAQ'}
                     </h3>
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                            <label htmlFor="faqmanager-category" className="block text-sm font-medium text-ink mb-1">
                                 Category
                             </label>
-                            <select
+                            <select id="faqmanager-category"
                                 value={formData.category}
                                 onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-red-500"
+                                className="w-full border border-line rounded-lg px-3 py-2 focus:ring-2 focus:ring-red-500"
                                 required
                             >
                                 <option value="">Select Category</option>
@@ -133,40 +136,40 @@ const FAQManager = () => {
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                            <label htmlFor="faqmanager-question" className="block text-sm font-medium text-ink mb-1">
                                 Question
                             </label>
-                            <input
+                            <input id="faqmanager-question"
                                 type="text"
                                 value={formData.question}
                                 onChange={(e) => setFormData({ ...formData, question: e.target.value })}
-                                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-red-500"
+                                className="w-full border border-line rounded-lg px-3 py-2 focus:ring-2 focus:ring-red-500"
                                 required
                             />
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                            <label htmlFor="faqmanager-answer" className="block text-sm font-medium text-ink mb-1">
                                 Answer
                             </label>
-                            <textarea
+                            <textarea id="faqmanager-answer"
                                 value={formData.answer}
                                 onChange={(e) => setFormData({ ...formData, answer: e.target.value })}
                                 rows={4}
-                                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-red-500"
+                                className="w-full border border-line rounded-lg px-3 py-2 focus:ring-2 focus:ring-red-500"
                                 required
                             />
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                            <label htmlFor="faqmanager-order" className="block text-sm font-medium text-ink mb-1">
                                 Order
                             </label>
-                            <input
+                            <input id="faqmanager-order"
                                 type="number"
                                 value={formData.order}
                                 onChange={(e) => setFormData({ ...formData, order: e.target.value })}
-                                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-red-500"
+                                className="w-full border border-line rounded-lg px-3 py-2 focus:ring-2 focus:ring-red-500"
                                 min="0"
                             />
                         </div>
@@ -175,66 +178,66 @@ const FAQManager = () => {
                             <button
                                 type="button"
                                 onClick={resetForm}
-                                className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
+                                className="px-4 py-2 border border-line rounded-lg text-ink hover:bg-canvas"
                             >
                                 Cancel
                             </button>
                             <button
                                 type="submit"
-                                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
+                                className="px-4 py-2 bg-[#9f2345] text-white rounded-lg hover:bg-[#811939]"
                             >
                                 {editingFaq ? 'Update FAQ' : 'Add FAQ'}
                             </button>
                         </div>
                     </form>
-                </div>
+                </Modal>
             )}
 
             {/* FAQs List */}
-            <div className="bg-white rounded-lg shadow-md overflow-hidden">
-                <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-gray-200">
-                        <thead className="bg-gray-50">
-                        <tr>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <div className="panel overflow-hidden">
+                <div className="ledger-scroll">
+                    <table role="table" className="ledger min-w-full divide-y divide-line">
+                        <thead className="bg-canvas">
+                        <tr role="row">
+                            <th role="columnheader" scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
                                 Question
                             </th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <th role="columnheader" scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
                                 Category
                             </th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <th role="columnheader" scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
                                 Order
                             </th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <th role="columnheader" scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
                                 Actions
                             </th>
                         </tr>
                         </thead>
-                        <tbody className="bg-white divide-y divide-gray-200">
+                        <tbody className="bg-surface divide-y divide-line">
                         {faqs.map((faq) => (
-                            <tr key={faq.id} className="hover:bg-gray-50">
-                                <td className="px-6 py-4">
-                                    <div className="text-sm font-medium text-gray-900">{faq.question}</div>
-                                    <div className="text-sm text-gray-500 mt-1 line-clamp-2">{faq.answer}</div>
+                            <tr role="row" key={faq.id} className="hover:bg-canvas">
+                                <td role="cell" data-label="Question" className="px-6 py-4">
+                                    <div className="text-sm font-medium text-ink">{faq.question}</div>
+                                    <div className="text-sm text-muted mt-1 line-clamp-2">{faq.answer}</div>
                                 </td>
-                                <td className="px-6 py-4 whitespace-nowrap">
+                                <td role="cell" data-label="Category" className="px-6 py-4 whitespace-nowrap">
                     <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800 capitalize">
                       {faq.category}
                     </span>
                                 </td>
-                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                <td role="cell" data-label="Order" className="px-6 py-4 whitespace-nowrap text-sm text-ink">
                                     {faq.order || 0}
                                 </td>
-                                <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+                                <td role="cell" data-label="Actions" className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
                                     <button
                                         onClick={() => handleEdit(faq)}
-                                        className="text-blue-600 hover:text-blue-900"
+                                        className="text-cranberry hover:text-ink"
                                     >
                                         Edit
                                     </button>
                                     <button
                                         onClick={() => handleDelete(faq.id)}
-                                        className="text-red-600 hover:text-red-900"
+                                        className="text-cranberry hover:text-red-900"
                                     >
                                         Delete
                                     </button>
@@ -246,7 +249,7 @@ const FAQManager = () => {
                 </div>
                 {faqs.length === 0 && (
                     <div className="text-center py-12">
-                        <div className="text-gray-500">No FAQs found. Add your first FAQ to get started.</div>
+                        <div className="text-muted">No FAQs found. Add your first FAQ to get started.</div>
                     </div>
                 )}
             </div>

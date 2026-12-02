@@ -19,10 +19,8 @@ export const firestoreService = {
     // Get all documents from a collection
     getAll: async (collectionName, orderField = 'createdAt', orderDirection = 'desc') => {
         try {
-            const q = query(
-                collection(db, collectionName),
-                orderBy(orderField, orderDirection)
-            );
+            const ref = collection(db, collectionName);
+            const q = orderField ? query(ref, orderBy(orderField, orderDirection)) : ref;
             const querySnapshot = await getDocs(q);
             return querySnapshot.docs.map(doc => ({
                 id: doc.id,

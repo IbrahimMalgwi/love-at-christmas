@@ -126,36 +126,36 @@ const FileUpload = ({ onUploadSuccess, onUploadError, existingFile = null }) => 
 
             {/* Upload Area */}
             {!previewUrl && (
-                <div
-                    className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${
+                <button type="button" disabled={isUploading}
+                    className={`w-full rounded-xl border-2 border-dashed p-4 sm:p-8 text-center cursor-pointer transition-colors ${
                         isDragging
-                            ? 'border-blue-500 bg-blue-50'
-                            : 'border-gray-300 hover:border-gray-400'
+                            ? 'border-cranberry bg-canvas'
+                            : 'border-line hover:border-gray-400'
                     } ${isUploading ? 'opacity-50 cursor-not-allowed' : ''}`}
                     onDragOver={handleDragOver}
                     onDragLeave={handleDragLeave}
                     onDrop={handleDrop}
                     onClick={triggerFileInput}
                 >
-                    <div className="space-y-2">
-                        <div className="text-gray-500">
+                    <span className="block space-y-2">
+                        <span className="block text-muted">
                             <svg className="mx-auto h-12 w-12" stroke="currentColor" fill="none" viewBox="0 0 48 48">
                                 <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                             </svg>
-                        </div>
-                        <div>
-                            <p className="text-lg font-medium text-gray-900">
+                        </span>
+                        <span className="block">
+                            <span className="block text-lg font-medium text-ink">
                                 {isUploading ? 'Uploading...' : 'Upload an image'}
-                            </p>
-                            <p className="text-sm text-gray-500">
+                            </span>
+                            <span className="block text-sm text-muted">
                                 Drag and drop or click to browse
-                            </p>
-                            <p className="text-xs text-gray-400 mt-2">
+                            </span>
+                            <span className="block text-xs text-muted mt-2">
                                 Supported: JPG, PNG, GIF, WebP (Max: {MAX_FILE_SIZE_MB}MB)
-                            </p>
-                        </div>
-                    </div>
-                </div>
+                            </span>
+                        </span>
+                    </span>
+                </button>
             )}
 
             {/* Progress Bar */}
@@ -167,8 +167,8 @@ const FileUpload = ({ onUploadSuccess, onUploadError, existingFile = null }) => 
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-2">
                         <div
-                            className="bg-blue-500 h-2 rounded-full transition-all duration-300"
-                            style={{ width: `${uploadProgress}%` }}
+                            className="h-2 origin-left rounded-full bg-evergreen motion-safe:transition-transform motion-safe:duration-300"
+                            style={{ transform: `scaleX(${uploadProgress / 100})` }}
                         ></div>
                     </div>
                 </div>
@@ -180,14 +180,18 @@ const FileUpload = ({ onUploadSuccess, onUploadError, existingFile = null }) => 
                     <div className="relative inline-block">
                         <img
                             src={previewUrl}
-                            alt="Preview"
-                            className="h-32 w-auto rounded-lg border border-gray-300 object-cover"
+                            alt="Selected upload preview"
+                            width="128"
+                            height="128"
+                            loading="lazy"
+                            className="h-32 w-auto rounded-lg border border-line object-cover"
                         />
                         {!isUploading && (
                             <button
                                 type="button"
                                 onClick={handleRemoveFile}
-                                className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 transition-colors"
+                                aria-label="Remove selected image"
+                                className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 hover:bg-[#9f2345] transition-colors"
                             >
                                 <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
@@ -195,7 +199,7 @@ const FileUpload = ({ onUploadSuccess, onUploadError, existingFile = null }) => 
                             </button>
                         )}
                     </div>
-                    <p className="text-sm text-green-600">
+                    <p className="text-sm text-cranberry">
                         ✓ Image ready {isUploading && '(uploading...)'}
                     </p>
                 </div>
@@ -205,7 +209,7 @@ const FileUpload = ({ onUploadSuccess, onUploadError, existingFile = null }) => 
             {errors.length > 0 && (
                 <div className="space-y-1">
                     {errors.map((error, index) => (
-                        <p key={index} className="text-sm text-red-600">
+                        <p key={index} className="text-sm text-cranberry">
                             ⚠ {error}
                         </p>
                     ))}

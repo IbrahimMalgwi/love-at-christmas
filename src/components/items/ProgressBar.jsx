@@ -1,13 +1,18 @@
-// src/components/items/ProgressBar.jsx
 import React from 'react';
+import { m as motion, useReducedMotion } from 'framer-motion';
+import { entrance, viewport } from '../../lib/motion';
 
 const ProgressBar = ({ progress }) => {
+    const reduced = useReducedMotion();
+    const percent = Math.max(0, Math.min(Number(progress) || 0, 100));
     return (
-        <div className="w-full bg-gray-200 rounded-full h-4">
-            <div
-                className="bg-red-600 h-4 rounded-full transition-all duration-500 ease-out"
-                style={{ width: `${Math.min(progress, 100)}%` }}
-            ></div>
+        <div role="progressbar" aria-label="Collection progress" aria-valuenow={percent} className="h-2.5 overflow-hidden rounded-full bg-line">
+            <motion.div className="h-full origin-left rounded-full bg-[#9f2345] dark:bg-gold"
+                initial={{ scaleX: reduced ? percent / 100 : 0 }}
+                whileInView={{ scaleX: percent / 100 }}
+                viewport={viewport}
+                transition={reduced ? { duration: 0 } : entrance}
+            />
         </div>
     );
 };

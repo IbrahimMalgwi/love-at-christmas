@@ -1,22 +1,28 @@
 // src/pages/admin/AdminDashboard.jsx - CLEANED
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import ItemsManager from './ItemsManager';
-import RegistrationsManager from './RegistrationsManager';
-import FAQManager from './FAQManager';
-import GalleryManager from './GalleryManager';
-import CSVUploadPage from './CSVUploadPage';
+import { AnimatePresence, m as motion, useReducedMotion } from 'framer-motion';
+import { FileSpreadsheet, Images, ListChecks, Package, Users } from 'lucide-react';
+import { Button, Container, Skeleton } from '../../components/ui';
+import { fade, rise } from '../../lib/motion';
+
+const ItemsManager = lazy(() => import('./ItemsManager'));
+const RegistrationsManager = lazy(() => import('./RegistrationsManager'));
+const FAQManager = lazy(() => import('./FAQManager'));
+const GalleryManager = lazy(() => import('./GalleryManager'));
+const CSVUploadPage = lazy(() => import('./CSVUploadPage'));
 
 const AdminDashboard = () => {
     const [activeTab, setActiveTab] = useState('items');
+    const reduced = useReducedMotion();
     const { admin, logout } = useAuth();
 
     const tabs = [
-        { id: 'items', name: 'Items Management', icon: '📦' },
-        { id: 'registrations', name: 'Registrations', icon: '👥' },
-        { id: 'faqs', name: 'FAQs', icon: '❓' },
-        { id: 'gallery', name: 'Gallery', icon: '🖼️' },
-        { id: 'csv-upload', name: 'CSV Upload', icon: '📄' }
+        { id: 'items', name: 'Items Management', Icon: Package },
+        { id: 'registrations', name: 'Registrations', Icon: Users },
+        { id: 'faqs', name: 'FAQs', Icon: ListChecks },
+        { id: 'gallery', name: 'Gallery', Icon: Images },
+        { id: 'csv-upload', name: 'CSV Upload', Icon: FileSpreadsheet }
     ];
 
     const handleLogout = async () => {
@@ -45,59 +51,44 @@ const AdminDashboard = () => {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50">
-            {/* Header */}
-            <header className="bg-white shadow">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex justify-between items-center py-6">
-                        <div className="flex items-center">
-                            <div>
-                                <h1 className="text-2xl font-bold text-gray-900">Admin Dashboard</h1>
-                                <p className="text-sm text-gray-500">Love at Christmas Program</p>
-                            </div>
-                        </div>
-                        <div className="flex items-center space-x-4">
-                            <div className="text-right">
-                                <p className="text-sm font-medium text-gray-900">{admin?.full_name || admin?.email}</p>
-                                <p className="text-sm text-gray-500">Administrator</p>
-                            </div>
-                            <button
-                                onClick={handleLogout}
-                                className="bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-700 transition-colors"
-                            >
-                                Logout
-                            </button>
-                        </div>
+        <div className="admin-workspace min-h-screen">
+            <header className="bg-evergreen text-white">
+                <Container className="flex flex-wrap items-center justify-between gap-5 py-8">
+                    <div>
+                        <p className="mb-2 text-sm font-medium text-gold">Love at Christmas</p>
+                        <h1 className="text-4xl font-semibold tracking-tight">Admin Dashboard</h1>
                     </div>
-                </div>
+                    <div className="flex min-w-0 flex-wrap items-center gap-3">
+                        <span className="min-w-0 break-all text-sm text-[#e4ede4]">{admin?.full_name || admin?.email}</span>
+                        <Button variant="secondary" onClick={handleLogout}>Logout</Button>
+                    </div>
+                </Container>
             </header>
 
-            {/* Tabs */}
-            <div className="bg-white border-b">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <nav className="-mb-px flex space-x-8">
-                        {tabs.map((tab) => (
-                            <button
-                                key={tab.id}
-                                onClick={() => setActiveTab(tab.id)}
-                                className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${
-                                    activeTab === tab.id
-                                        ? 'border-red-500 text-red-600'
-                                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                                }`}
-                            >
-                                <span className="mr-2">{tab.icon}</span>
-                                {tab.name}
-                            </button>
-                        ))}
-                    </nav>
-                </div>
-            </div>
+            <Container className="grid min-w-0 gap-6 py-7 lg:grid-cols-[14rem_minmax(0,1fr)] lg:py-10">
+                <nav aria-label="Dashboard sections" className="panel grid h-fit grid-cols-2 gap-2 p-2 sm:grid-cols-3 lg:sticky lg:top-20 lg:grid-cols-1">
+                    {tabs.map(({ id, name, Icon }) => (
+                        <button
+                            key={id}
+                            type="button"
+                            aria-pressed={activeTab === id}
+                            onClick={() => setActiveTab(id)}
+                            className={`flex min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-semibold ${activeTab === id ? 'bg-evergreen text-white' : 'text-ink hover:bg-canvas'}`}
+                        >
+                            <Icon className="shrink-0" size={17} aria-hidden="true" />
+                            {name}
+                        </button>
+                    ))}
+                </nav>
 
-            {/* Content */}
-            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                {renderActiveTab()}
-            </main>
+                <section aria-label={tabs.find(tab => tab.id === activeTab)?.name} className="min-w-0">
+                    <AnimatePresence initial={false} mode="wait">
+                        <motion.div key={activeTab} variants={reduced ? fade : rise} initial="hidden" animate="visible" exit="exit">
+                            <Suspense fallback={<Skeleton label="Loading dashboard section" />}>{renderActiveTab()}</Suspense>
+                        </motion.div>
+                    </AnimatePresence>
+                </section>
+            </Container>
         </div>
     );
 };

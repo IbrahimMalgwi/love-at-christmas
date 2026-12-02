@@ -1,5 +1,6 @@
 import React from 'react';
 import { Navigate } from 'react-router-dom';
+import { Skeleton } from '../ui';
 import { useAuth } from '../../context/AuthContext';
 
 const ProtectedRoute = ({ children, requireAdmin = false }) => {
@@ -7,11 +8,8 @@ const ProtectedRoute = ({ children, requireAdmin = false }) => {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-                <div className="text-center">
-                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-600 mx-auto"></div>
-                    <p className="mt-4 text-gray-600">Checking authentication...</p>
-                </div>
+            <div className="min-h-screen bg-canvas flex items-center justify-center">
+                <Skeleton label="Checking authentication" className="mx-4 max-w-sm" />
             </div>
         );
     }
@@ -24,16 +22,16 @@ const ProtectedRoute = ({ children, requireAdmin = false }) => {
     // If route requires admin but user is not admin
     if (requireAdmin && !admin) {
         return (
-            <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-                <div className="text-center max-w-md p-6 bg-white rounded-lg shadow-md">
+            <div className="min-h-screen bg-canvas flex items-center justify-center">
+                <div className="text-center max-w-md p-6 panel">
                     <div className="text-red-600 text-4xl mb-4">⚠️</div>
-                    <h2 className="text-xl font-bold text-gray-900 mb-2">Access Denied</h2>
-                    <p className="text-gray-600 mb-4">
+                    <h2 className="text-xl font-bold text-ink mb-2">Access Denied</h2>
+                    <p className="text-muted mb-4">
                         You don't have administrator privileges to access this page.
                     </p>
                     <a
                         href="/admin/dashboard"
-                        className="inline-block bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700"
+                        className="inline-block bg-[#9f2345] text-white px-4 py-2 rounded-lg hover:bg-red-700"
                     >
                         Go to Dashboard
                     </a>

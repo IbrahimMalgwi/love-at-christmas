@@ -6,21 +6,21 @@ const Footer = () => {
     const { isAdmin } = useAuth();
 
     return (
-        <footer className="bg-gray-800 text-white">
+        <footer className="bg-evergreen text-white">
             <div className="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-                    <div className="col-span-1 md:col-span-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <div className="col-span-1 sm:col-span-2">
                         <div className="flex items-center mb-4">
                             <div className="w-8 h-8 bg-white rounded-full flex items-center justify-center mr-3 overflow-hidden">
                                 <img
-                                    src="/logo.png"
+                                    src="/logo.webp" width="32" height="32" loading="lazy"
                                     alt="Love at Christmas Logo"
                                     className="w-full h-full object-contain p-1"
                                 />
                             </div>
                             <span className="text-xl font-bold">Love at Christmas</span>
                         </div>
-                        <p className="text-gray-300 mb-4 max-w-md">
+                        <p className="text-[#e4ede4] mb-4 max-w-md">
                             The Foursquare Gospel Church Sabo... Giving hope and sharing Jesus joy to all
                         </p>
                         <div className="flex space-x-4">
@@ -29,7 +29,7 @@ const Footer = () => {
                                 href="https://facebook.com"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-gray-300 hover:text-white transition-colors"
+                                className="text-[#e4ede4] hover:text-white transition-colors"
                                 aria-label="Visit our Facebook page"
                             >
                                 <span className="sr-only">Facebook</span>
@@ -41,7 +41,7 @@ const Footer = () => {
                                 href="https://instagram.com"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-gray-300 hover:text-white transition-colors"
+                                className="text-[#e4ede4] hover:text-white transition-colors"
                                 aria-label="Visit our Instagram page"
                             >
                                 <span className="sr-only">Instagram</span>
@@ -53,26 +53,26 @@ const Footer = () => {
                     </div>
 
                     <div>
-                        <h3 className="text-sm font-semibold text-gray-300 tracking-wider uppercase mb-4">
+                        <h3 className="text-sm font-semibold text-[#e4ede4] tracking-wider uppercase mb-4">
                             Quick Links
                         </h3>
                         <ul className="space-y-2">
                             {/* Only show Items Needed link for admin users */}
                             {isAdmin && (
-                                <li><Link to="/items" className="text-gray-300 hover:text-white transition-colors">Items Needed</Link></li>
+                                <li><Link to="/items" className="text-[#e4ede4] hover:text-white transition-colors">Items Needed</Link></li>
                             )}
-                            <li><Link to="/donate" className="text-gray-300 hover:text-white transition-colors">Make a Donation</Link></li>
-                            <li><Link to="/register" className="text-gray-300 hover:text-white transition-colors">Register</Link></li>
-                            <li><Link to="/gallery" className="text-gray-300 hover:text-white transition-colors">Gallery</Link></li>
-                            <li><Link to="/faq" className="text-gray-300 hover:text-white transition-colors">FAQ</Link></li>
+                            <li><Link to="/donate" className="text-[#e4ede4] hover:text-white transition-colors">Make a Donation</Link></li>
+                            <li><Link to="/register" className="text-[#e4ede4] hover:text-white transition-colors">Register</Link></li>
+                            <li><Link to="/gallery" className="text-[#e4ede4] hover:text-white transition-colors">Gallery</Link></li>
+                            <li><Link to="/faq" className="text-[#e4ede4] hover:text-white transition-colors">FAQ</Link></li>
                         </ul>
                     </div>
 
                     <div>
-                        <h3 className="text-sm font-semibold text-gray-300 tracking-wider uppercase mb-4">
+                        <h3 className="text-sm font-semibold text-[#e4ede4] tracking-wider uppercase mb-4">
                             Contact Info
                         </h3>
-                        <ul className="space-y-2 text-gray-300">
+                        <ul className="space-y-2 text-[#e4ede4]">
                             <li>Email: foursquaresabo@yahoo.com</li>
                             <li>Phone: +234 803 212 6739</li>
                             <li>Phone: +234 81 0465 7320</li>
@@ -81,11 +81,11 @@ const Footer = () => {
                     </div>
                 </div>
 
-                <div className="mt-8 border-t border-gray-700 pt-8 flex flex-col md:flex-row justify-between items-center">
-                    <p className="text-gray-300 text-sm">
-                        &copy; 2025 Love at Christmas Program. All rights reserved.
+                <div className="mt-8 border-t border-white/20 pt-8 flex flex-col md:flex-row justify-between items-center">
+                    <p className="text-[#e4ede4] text-sm">
+                        &copy; 2026 Love at Christmas Program. All rights reserved.
                     </p>
-                    <div className="mt-4 md:mt-0 flex space-x-6 text-sm text-gray-300">
+                    <div className="mt-4 md:mt-0 flex space-x-6 text-sm text-[#e4ede4]">
                         <button
                             onClick={() => alert('Privacy Policy page coming soon!')}
                             className="hover:text-white transition-colors cursor-pointer"

@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import AnimatedNumber from '../components/ui/AnimatedNumber';
+import { Input, Skeleton } from '../components/ui';
 import { firestoreService, collections } from '../services/firestore';
 import CategoryFilter from '../components/items/CategoryFilter';
 import ItemCard from '../components/items/ItemCard';
@@ -80,52 +82,52 @@ const ItemsNeededPage = () => {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-gray-50 py-8">
+            <div className="min-h-screen bg-canvas py-8">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="text-center">Loading items...</div>
+                    <Skeleton label="Loading items" />
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-gray-50 py-8">
+        <div className="min-h-screen bg-canvas py-8">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 {/* Header */}
                 <div className="text-center mb-12">
-                    <h1 className="text-4xl font-bold text-gray-900 mb-4">Items Needed</h1>
-                    <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+                    <h1 className="text-4xl font-bold text-ink mb-4">Items Needed</h1>
+                    <p className="text-xl text-muted max-w-3xl mx-auto">
                         Your generous donations help us bring joy to families in need.
                         Every item makes a difference.
                     </p>
                 </div>
 
                 {/* Overall Progress */}
-                <div className="bg-white rounded-lg shadow-md p-6 mb-8">
-                    <h2 className="text-2xl font-bold text-gray-900 mb-4">Overall Progress</h2>
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+                <div className="panel p-6 mb-8">
+                    <h2 className="text-2xl font-bold text-ink mb-4">Overall Progress</h2>
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
                         <div className="text-center">
-                            <div className="text-2xl font-bold text-red-600">{totals.totalReceived.toLocaleString()}</div>
-                            <div className="text-gray-600">Items Received</div>
+                            <div className="text-2xl font-bold text-cranberry"><AnimatedNumber value={totals.totalReceived} /></div>
+                            <div className="text-muted">Items Received</div>
                         </div>
                         <div className="text-center">
-                            <div className="text-2xl font-bold text-gray-900">{totals.totalNeeded.toLocaleString()}</div>
-                            <div className="text-gray-600">Items Needed</div>
+                            <div className="text-2xl font-bold text-ink"><AnimatedNumber value={totals.totalNeeded} /></div>
+                            <div className="text-muted">Items Needed</div>
                         </div>
                         <div className="text-center">
-                            <div className="text-2xl font-bold text-green-600">₦{totals.totalAmountReceived.toLocaleString()}</div>
-                            <div className="text-gray-600">Amount Received</div>
+                            <div className="text-2xl font-bold text-cranberry">₦<AnimatedNumber value={totals.totalAmountReceived} /></div>
+                            <div className="text-muted">Amount Received</div>
                         </div>
                         <div className="text-center">
-                            <div className="text-2xl font-bold text-gray-900">₦{totals.totalAmountNeeded.toLocaleString()}</div>
-                            <div className="text-gray-600">Total Amount</div>
+                            <div className="text-2xl font-bold text-ink">₦<AnimatedNumber value={totals.totalAmountNeeded} /></div>
+                            <div className="text-muted">Total Amount</div>
                         </div>
                     </div>
                     <ProgressBar progress={totals.progress} />
                 </div>
 
                 {/* Filters */}
-                <div className="bg-white rounded-lg shadow-md p-6 mb-8">
+                <div className="panel p-6 mb-8">
                     <div className="flex flex-col md:flex-row gap-4 justify-between items-center">
                         <CategoryFilter
                             categories={categories}
@@ -133,12 +135,12 @@ const ItemsNeededPage = () => {
                             onCategoryChange={setSelectedCategory}
                         />
                         <div className="w-full md:w-64">
-                            <input
+                            <Input aria-label="Search items"
                                 type="text"
                                 placeholder="Search items or descriptions..."
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
-                                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+
                             />
                         </div>
                     </div>
@@ -153,7 +155,7 @@ const ItemsNeededPage = () => {
 
                 {filteredItems.length === 0 && (
                     <div className="text-center py-12">
-                        <div className="text-gray-500 text-lg">No items found matching your criteria.</div>
+                        <div className="text-muted text-lg">No items found matching your criteria.</div>
                     </div>
                 )}
             </div>

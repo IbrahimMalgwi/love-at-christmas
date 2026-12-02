@@ -1,5 +1,7 @@
 // src/components/items/ItemCard.jsx
 import React from 'react';
+import { Badge, Reveal } from '../ui';
+import { press } from '../../lib/motion';
 import ProgressBar from './ProgressBar';
 
 const ItemCard = ({ item }) => {
@@ -29,56 +31,56 @@ const ItemCard = ({ item }) => {
     };
 
     return (
-        <div className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+        <Reveal {...press} className="panel h-full overflow-hidden">
             <div className="p-6">
-                <div className="flex items-center justify-between mb-4">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center space-x-3">
                         <span className="text-2xl">{getCategoryIcon(item.category)}</span>
-                        <h3 className="text-xl font-semibold text-gray-900">{item.item_name}</h3>
+                        <h3 className="text-xl font-semibold text-ink">{item.item_name}</h3>
                     </div>
-                    <span className="px-3 py-1 bg-red-100 text-red-800 text-sm font-medium rounded-full capitalize">
+                    <Badge className="capitalize">
                         {formatCategoryName(item.category)}
-                    </span>
+                    </Badge>
                 </div>
 
                 {/* Description */}
                 {item.description && (
                     <div className="mb-4">
-                        <p className="text-gray-600 text-sm">{item.description}</p>
+                        <p className="text-muted text-sm">{item.description}</p>
                     </div>
                 )}
 
                 <div className="space-y-3">
                     <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">Quantity Needed:</span>
+                        <span className="text-muted">Quantity Needed:</span>
                         <span className="font-semibold">{item.quantity_needed.toLocaleString()}</span>
                     </div>
                     <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">Quantity Received:</span>
-                        <span className="font-semibold text-green-600">{item.quantity_received.toLocaleString()}</span>
+                        <span className="text-muted">Quantity Received:</span>
+                        <span className="font-semibold text-cranberry">{item.quantity_received.toLocaleString()}</span>
                     </div>
                     <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">Remaining:</span>
-                        <span className="font-semibold text-red-600">{quantityRemaining.toLocaleString()}</span>
+                        <span className="text-muted">Remaining:</span>
+                        <span className="font-semibold text-cranberry">{quantityRemaining.toLocaleString()}</span>
                     </div>
                     <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">Unit Price:</span>
+                        <span className="text-muted">Unit Price:</span>
                         <span className="font-semibold">₦{item.unit_price?.toLocaleString()}</span>
                     </div>
                     <div className="flex justify-between text-sm font-semibold border-t pt-2">
-                        <span className="text-gray-700">Total Amount:</span>
+                        <span className="text-ink">Total Amount:</span>
                         <span>₦{valueNeeded.toLocaleString()}</span>
                     </div>
                 </div>
 
                 <div className="mt-4">
                     <ProgressBar progress={progress} />
-                    <div className="text-xs text-gray-500 text-center mt-1">
+                    <div className="text-xs text-muted text-center mt-1">
                         {progress.toFixed(1)}% Complete
                     </div>
                 </div>
             </div>
-        </div>
+        </Reveal>
     );
 };
 

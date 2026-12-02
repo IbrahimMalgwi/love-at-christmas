@@ -7,8 +7,8 @@ const ToggleSwitch = ({ activeForm, onFormChange }) => {
                 onClick={() => onFormChange('volunteer')}
                 className={`px-6 py-3 rounded-full text-sm font-medium transition-colors ${
                     activeForm === 'volunteer'
-                        ? 'bg-red-600 text-white shadow'
-                        : 'text-gray-600 hover:text-gray-900'
+                        ? 'bg-[#9f2345] text-white shadow'
+                        : 'text-muted hover:text-ink'
                 }`}
             >
                 Volunteer Registration
@@ -17,8 +17,8 @@ const ToggleSwitch = ({ activeForm, onFormChange }) => {
                 onClick={() => onFormChange('participant')}
                 className={`px-6 py-3 rounded-full text-sm font-medium transition-colors ${
                     activeForm === 'participant'
-                        ? 'bg-red-600 text-white shadow'
-                        : 'text-gray-600 hover:text-gray-900'
+                        ? 'bg-[#9f2345] text-white shadow'
+                        : 'text-muted hover:text-ink'
                 }`}
             >
                 Participant Registration

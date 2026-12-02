@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Button, Card, Input } from '../../components/ui';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
@@ -43,30 +44,30 @@ const AdminLogin = () => {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+        <div className="min-h-screen bg-canvas flex flex-col justify-center px-4 py-12 sm:px-6 lg:px-8">
             <div className="sm:mx-auto sm:w-full sm:max-w-md">
                 <div className="flex justify-center">
-                    <div className="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center text-white font-bold text-xl">
+                    <div className="w-12 h-12 bg-[#9f2345] rounded-full flex items-center justify-center text-white font-bold text-xl">
                         ❤️
                     </div>
                 </div>
-                <h2 className="mt-6 text-center text-3xl font-bold text-gray-900">
+                <h1 className="mt-6 text-center text-3xl font-bold text-ink">
                     Admin Login
-                </h2>
-                <p className="mt-2 text-center text-sm text-gray-600">
+                </h1>
+                <p className="mt-2 text-center text-sm text-muted">
                     Love at Christmas Program Administration
                 </p>
             </div>
 
             <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-                <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
+                <Card className="px-5 py-8 sm:px-10">
                     <form className="space-y-6" onSubmit={handleSubmit}>
                         <div>
-                            <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+                            <label htmlFor="email" className="block text-sm font-medium text-ink">
                                 Email address
                             </label>
                             <div className="mt-1">
-                                <input
+                                <Input
                                     id="email"
                                     name="email"
                                     type="email"
@@ -74,18 +75,17 @@ const AdminLogin = () => {
                                     required
                                     value={formData.email}
                                     onChange={handleChange}
-                                    className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md placeholder-gray-400 focus:outline-none focus:ring-red-500 focus:border-red-500"
                                     placeholder="Enter your email"
                                 />
                             </div>
                         </div>
 
                         <div>
-                            <label htmlFor="password" className="block text-sm font-medium text-gray-700">
+                            <label htmlFor="password" className="block text-sm font-medium text-ink">
                                 Password
                             </label>
                             <div className="mt-1">
-                                <input
+                                <Input
                                     id="password"
                                     name="password"
                                     type="password"
@@ -93,36 +93,35 @@ const AdminLogin = () => {
                                     required
                                     value={formData.password}
                                     onChange={handleChange}
-                                    className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md placeholder-gray-400 focus:outline-none focus:ring-red-500 focus:border-red-500"
                                     placeholder="Enter your password"
                                 />
                             </div>
                         </div>
 
                         {error && (
-                            <div className="rounded-md bg-red-50 p-4">
-                                <div className="text-sm text-red-700">{error}</div>
+                            <div role="alert" className="rounded-md bg-canvas p-4">
+                                <div className="text-sm text-cranberry">{error}</div>
                             </div>
                         )}
 
                         <div>
-                            <button
+                            <Button
                                 type="submit"
                                 disabled={loading}
-                                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#9f2345] hover:bg-[#811939] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 {loading ? 'Signing in...' : 'Sign in'}
-                            </button>
+                            </Button>
                         </div>
                     </form>
 
                     <div className="mt-6">
                         <div className="relative">
                             <div className="absolute inset-0 flex items-center">
-                                <div className="w-full border-t border-gray-300" />
+                                <div className="w-full border-t border-line" />
                             </div>
                             <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-white text-gray-500">
+                <span className="px-2 bg-surface text-muted">
                   Important Note
                 </span>
                             </div>
@@ -137,7 +136,7 @@ const AdminLogin = () => {
                             </div>
                         </div>
                     </div>
-                </div>
+                </Card>
             </div>
         </div>
     );

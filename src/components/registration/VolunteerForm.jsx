@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
+import { CircleCheck } from 'lucide-react';
+import { Button, Reveal } from '../ui';
 import { firestoreService, collections } from '../../services/firestore';
+import { getOutreachYear } from '../../utils/registration';
 import FormInput from '../forms/FormInput';
 
 const VolunteerForm = () => {
@@ -79,7 +82,7 @@ const VolunteerForm = () => {
         setIsSubmitting(true);
 
         try {
-            await firestoreService.add(collections.VOLUNTEERS, formData);
+            await firestoreService.add(collections.VOLUNTEERS, { ...formData, registration_year: getOutreachYear() });
 
             setIsSubmitted(true);
             setFormData({
@@ -100,22 +103,22 @@ const VolunteerForm = () => {
 
     if (isSubmitted) {
         return (
-            <div className="text-center py-8">
-                <div className="text-green-600 text-6xl mb-4">✅</div>
-                <h2 className="text-2xl font-bold text-gray-900 mb-2">Thank You!</h2>
-                <p className="text-gray-600 mb-4">
+            <Reveal role="status" className="py-8 text-center">
+                <CircleCheck aria-hidden="true" className="mx-auto mb-4 text-cranberry" size={52} />
+                <h2 className="text-2xl font-bold text-ink mb-2">Thank You!</h2>
+                <p className="text-muted mb-4">
                     Your volunteer registration has been received successfully.
                 </p>
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-muted">
                     We'll contact you shortly with more information about your role.
                 </p>
-            </div>
+            </Reveal>
         );
     }
 
     return (
         <form onSubmit={handleSubmit} className="space-y-6">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">Volunteer Registration</h2>
+            <h2 className="text-2xl font-bold text-ink mb-6">Volunteer Registration</h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <FormInput
@@ -182,16 +185,16 @@ const VolunteerForm = () => {
             />
 
             {errors.submit && (
-                <div className="text-red-600 text-sm">{errors.submit}</div>
+                <div role="alert" className="text-cranberry text-sm">{errors.submit}</div>
             )}
 
-            <button
+            <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full bg-red-600 text-white py-3 px-4 rounded-lg font-semibold hover:bg-red-700 focus:ring-2 focus:ring-red-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="w-full bg-[#9f2345] text-white py-3 px-4 rounded-lg font-semibold hover:bg-[#811939] focus:ring-2 focus:ring-red-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
                 {isSubmitting ? 'Submitting...' : 'Register as Volunteer'}
-            </button>
+            </Button>
         </form>
     );
 };

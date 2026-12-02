@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import { Modal, Skeleton } from '../../components/ui';
+import { useFeedback } from '../../components/ui/Feedback';
 import GalleryImageCard from '../../components/gallery/GalleryImageCard';
 import GalleryUploadForm from '../../components/gallery/GalleryUploadForm';
 import { firestoreService, collections } from '../../services/firestore';
 
 const GalleryManager = () => {
+    const { notify, confirmAction } = useFeedback();
     const [images, setImages] = useState([]);
     const [categories, setCategories] = useState([]);
     const [showForm, setShowForm] = useState(false);
@@ -60,7 +63,7 @@ const GalleryManager = () => {
             fetchGalleryData();
         } catch (error) {
             console.error('Error creating image:', error);
-            alert('Error creating image: ' + error.message);
+            notify('Error creating image: ' + error.message);
         }
     };
 
@@ -75,71 +78,64 @@ const GalleryManager = () => {
             fetchGalleryData();
         } catch (error) {
             console.error('Error updating image:', error);
-            alert('Error updating image: ' + error.message);
+            notify('Error updating image: ' + error.message);
         }
     };
 
     const handleDeleteImage = async (imageId) => {
-        if (!window.confirm('Are you sure you want to delete this image?')) return;
+        if (!await confirmAction('Are you sure you want to delete this image?')) return;
 
         try {
             await firestoreService.delete(collections.GALLERY_IMAGES, imageId);
             fetchGalleryData();
-            alert('Image deleted successfully');
+            notify('Image deleted successfully');
         } catch (error) {
             console.error('Error deleting image:', error);
-            alert('Error deleting image: ' + error.message);
+            notify('Error deleting image: ' + error.message);
         }
     };
 
     if (loading) {
         return (
-            <div className="container mx-auto px-4 py-8">
+            <div className="admin-workspace mx-auto w-full max-w-7xl px-4 py-8">
                 <div className="flex justify-center items-center h-64">
-                    <div className="text-lg">Loading gallery manager...</div>
+                    <Skeleton label="Loading gallery manager" />
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="container mx-auto px-4 py-8">
-            <div className="flex justify-between items-center mb-6">
+        <div className="admin-workspace mx-auto w-full max-w-7xl px-4 py-8">
+            <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
                 <h1 className="text-3xl font-bold">Gallery Management</h1>
                 <button
                     onClick={() => setShowForm(true)}
-                    className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+                    className="px-4 py-2 bg-[#123d32] text-white rounded hover:bg-[#123d32]"
                 >
                     Upload New Image
                 </button>
             </div>
 
-            {/* Debug info */}
-            <div className="mb-4 p-4 bg-gray-100 rounded-lg">
-                <p className="text-sm text-gray-600">
-                    Categories loaded: {categories.length} | Images loaded: {images.length}
-                </p>
-            </div>
-
             {showForm && (
-                <div className="mb-6">
+                <Modal label="Add image" onClose={() => setShowForm(false)}>
                     <GalleryUploadForm
                         onSubmit={handleCreateImage}
                         onCancel={() => setShowForm(false)}
                         categories={categories}
                     />
-                </div>
+                </Modal>
             )}
 
             {editingImage && (
-                <div className="mb-6">
+                <Modal label="Edit image" onClose={() => setEditingImage(null)}>
                     <GalleryUploadForm
                         onSubmit={handleUpdateImage}
                         onCancel={() => setEditingImage(null)}
                         categories={categories}
                         initialData={editingImage}
                     />
-                </div>
+                </Modal>
             )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -156,8 +152,8 @@ const GalleryManager = () => {
 
             {images.length === 0 && (
                 <div className="text-center py-12">
-                    <p className="text-gray-500 text-lg">No images uploaded yet.</p>
-                    <p className="text-gray-400 text-sm mt-2">
+                    <p className="text-muted text-lg">No images uploaded yet.</p>
+                    <p className="text-muted text-sm mt-2">
                         Click "Upload New Image" to add your first image to the gallery.
                     </p>
                 </div>

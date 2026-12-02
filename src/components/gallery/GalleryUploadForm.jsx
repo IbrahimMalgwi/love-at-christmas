@@ -87,7 +87,7 @@ const GalleryUploadForm = ({ onSubmit, onCancel, categories, initialData = {} })
     };
 
     return (
-        <form onSubmit={handleSubmit} className="bg-white p-6 rounded-lg shadow-md">
+        <form onSubmit={handleSubmit} className="bg-surface p-6 rounded-panel shadow-panel">
             <h2 className="text-xl font-bold mb-6">
                 {initialData.id ? 'Edit Image' : 'Upload New Image'}
             </h2>
@@ -95,7 +95,7 @@ const GalleryUploadForm = ({ onSubmit, onCancel, categories, initialData = {} })
             <div className="space-y-6">
                 {/* File Upload Section */}
                 <div>
-                    <label className="block text-gray-700 text-sm font-bold mb-3">
+                    <label className="block text-ink text-sm font-bold mb-3">
                         Image Upload *
                     </label>
                     <FileUpload
@@ -104,7 +104,7 @@ const GalleryUploadForm = ({ onSubmit, onCancel, categories, initialData = {} })
                         existingFile={initialData.image_url}
                     />
                     {errors.image && (
-                        <p className="text-red-600 text-sm mt-2">{errors.image}</p>
+                        <p className="text-cranberry text-sm mt-2">{errors.image}</p>
                     )}
                 </div>
 
@@ -127,14 +127,14 @@ const GalleryUploadForm = ({ onSubmit, onCancel, categories, initialData = {} })
                 />
 
                 <div>
-                    <label className="block text-gray-700 text-sm font-bold mb-2">
+                    <label className="block text-ink text-sm font-bold mb-2">
                         Category *
                     </label>
                     <select
                         value={formData.category_id}
                         onChange={(e) => handleChange('category_id', e.target.value)}
                         className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                            errors.category_id ? 'border-red-500' : 'border-gray-300'
+                            errors.category_id ? 'border-red-500' : 'border-line'
                         }`}
                     >
                         <option value="">Select Category</option>
@@ -145,16 +145,16 @@ const GalleryUploadForm = ({ onSubmit, onCancel, categories, initialData = {} })
                         ))}
                     </select>
                     {errors.category_id && (
-                        <p className="text-red-600 text-sm mt-1">{errors.category_id}</p>
+                        <p className="text-cranberry text-sm mt-1">{errors.category_id}</p>
                     )}
                 </div>
             </div>
 
             {/* Form Actions */}
-            <div className="flex space-x-3 mt-6 pt-6 border-t border-gray-200">
+            <div className="flex space-x-3 mt-6 pt-6 border-t border-line">
                 <button
                     type="submit"
-                    className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="px-4 py-2 bg-[#123d32] text-white rounded hover:bg-[#205144] disabled:opacity-50 disabled:cursor-not-allowed"
                     disabled={!formData.image_url && !uploadData}
                 >
                     {initialData.id ? 'Update Image' : 'Upload Image'}
@@ -162,7 +162,7 @@ const GalleryUploadForm = ({ onSubmit, onCancel, categories, initialData = {} })
                 <button
                     type="button"
                     onClick={onCancel}
-                    className="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600"
+                    className="px-4 py-2 border border-line bg-surface text-ink rounded hover:bg-canvas"
                 >
                     Cancel
                 </button>

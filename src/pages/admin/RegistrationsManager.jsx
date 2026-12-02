@@ -1,12 +1,30 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Skeleton } from '../../components/ui';
+import { useFeedback } from '../../components/ui/Feedback';
 import { firestoreService, collections } from '../../services/firestore';
 
+import { getOutreachYear, getRegistrationDate, getRegistrationYear, registrationIdentity } from '../../utils/registration';
+
+function previousYearsById(records) {
+    const seen = new Map();
+    const history = new Map();
+    for (const record of [...records].reverse()) {
+        const identity = registrationIdentity(record);
+        if (!identity) continue;
+        const years = seen.get(identity) || [];
+        history.set(record.id, years);
+        const year = getRegistrationYear(record);
+        seen.set(identity, [...new Set([...years, year ?? 'Unknown year'])]);
+    }
+    return history;
+}
+
 const RegistrationsManager = () => {
+    const { notify, confirmAction } = useFeedback();
     const [activeTab, setActiveTab] = useState('volunteers');
     const [volunteers, setVolunteers] = useState([]);
     const [participants, setParticipants] = useState([]);
-    const [filteredVolunteers, setFilteredVolunteers] = useState([]);
-    const [filteredParticipants, setFilteredParticipants] = useState([]);
+    const [selectedYear, setSelectedYear] = useState(() => String(getOutreachYear()));
     const [searchTerm, setSearchTerm] = useState('');
     const [loading, setLoading] = useState(true);
 
@@ -14,53 +32,39 @@ const RegistrationsManager = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const [itemsPerPage, setItemsPerPage] = useState(10);
 
-    const filterData = useCallback(() => {
-        if (!searchTerm) {
-            setFilteredVolunteers(volunteers);
-            setFilteredParticipants(participants);
-            return;
-        }
-
-        const lowerSearch = searchTerm.toLowerCase();
-
-        setFilteredVolunteers(
-            volunteers.filter(volunteer =>
-                volunteer.full_name.toLowerCase().includes(lowerSearch) ||
-                volunteer.email.toLowerCase().includes(lowerSearch) ||
-                volunteer.phone.toLowerCase().includes(lowerSearch) ||
-                volunteer.church.toLowerCase().includes(lowerSearch) ||
-                volunteer.role.toLowerCase().includes(lowerSearch)
-            )
-        );
-
-        setFilteredParticipants(
-            participants.filter(participant =>
-                participant.full_name.toLowerCase().includes(lowerSearch) ||
-                participant.phone.toLowerCase().includes(lowerSearch) ||
-                participant.address.toLowerCase().includes(lowerSearch) ||
-                participant.religion.toLowerCase().includes(lowerSearch)
-            )
-        );
-    }, [searchTerm, volunteers, participants]);
+    const availableYears = [...new Set([2025, 2026, getOutreachYear(), ...[...participants, ...volunteers].map(getRegistrationYear).filter(Boolean)])].sort((a, b) => b - a);
+    const lowerSearch = searchTerm.trim().toLowerCase();
+    const reportFilter = (records, fields) => records.filter(record => {
+        const year = getRegistrationYear(record);
+        return (selectedYear === 'all' || selectedYear === String(year ?? 'unknown')) &&
+            (!lowerSearch || fields.some(field => String(record[field] ?? '').toLowerCase().includes(lowerSearch)));
+    });
+    const filteredVolunteers = reportFilter(volunteers, ['full_name', 'email', 'phone', 'church', 'role']);
+    const filteredParticipants = reportFilter(participants, ['full_name', 'phone', 'address', 'religion']);
+    const volunteerHistory = useMemo(() => previousYearsById(volunteers), [volunteers]);
+    const participantHistory = useMemo(() => previousYearsById(participants), [participants]);
 
     useEffect(() => {
         fetchData();
     }, []);
 
     useEffect(() => {
-        filterData();
         setCurrentPage(1);
-    }, [filterData]);
+    }, [searchTerm, selectedYear]);
 
     const fetchData = async () => {
         try {
             const [volunteersData, participantsData] = await Promise.all([
-                firestoreService.getAll(collections.VOLUNTEERS),
-                firestoreService.getAll(collections.PARTICIPANTS)
+                firestoreService.getAll(collections.VOLUNTEERS, null),
+                firestoreService.getAll(collections.PARTICIPANTS, null)
             ]);
 
-            setVolunteers(volunteersData || []);
-            setParticipants(participantsData || []);
+            const newestFirst = (a, b) =>
+                (getRegistrationYear(b) ?? 0) - (getRegistrationYear(a) ?? 0) ||
+                (getRegistrationDate(b)?.getTime() ?? 0) - (getRegistrationDate(a)?.getTime() ?? 0) ||
+                a.id.localeCompare(b.id);
+            setVolunteers(volunteersData.sort(newestFirst));
+            setParticipants(participantsData.sort(newestFirst));
         } catch (error) {
             console.error('Error fetching data:', error);
         } finally {
@@ -104,26 +108,26 @@ const RegistrationsManager = () => {
         if (totalPagesCount <= 1) return null;
 
         return (
-            <div className="flex items-center justify-between border-t border-gray-200 bg-white px-4 py-3 sm:px-6">
+            <div className="flex items-center justify-between border-t border-line bg-surface px-4 py-3 sm:px-6">
                 <div className="flex flex-1 justify-between sm:hidden">
                     <button
                         onClick={prevPage}
                         disabled={currentPage === 1}
-                        className="relative inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="relative inline-flex items-center rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink hover:bg-canvas disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         Previous
                     </button>
                     <button
                         onClick={nextPage}
                         disabled={currentPage === totalPagesCount}
-                        className="relative ml-3 inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="relative ml-3 inline-flex items-center rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink hover:bg-canvas disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         Next
                     </button>
                 </div>
-                <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
+                <div className="hidden sm:flex sm:flex-1 sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
                     <div>
-                        <p className="text-sm text-gray-700">
+                        <p className="text-sm text-ink">
                             Showing <span className="font-medium">{(currentPage - 1) * itemsPerPage + 1}</span> to{' '}
                             <span className="font-medium">
                                 {Math.min(currentPage * itemsPerPage, totalItems)}
@@ -132,11 +136,11 @@ const RegistrationsManager = () => {
                         </p>
                     </div>
                     <div>
-                        <nav className="isolate inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination">
+                        <nav className="isolate flex flex-wrap gap-1 rounded-lg" aria-label="Pagination">
                             <button
                                 onClick={prevPage}
                                 disabled={currentPage === 1}
-                                className="relative inline-flex items-center rounded-l-md px-2 py-2 text-gray-400 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="relative inline-flex items-center rounded-l-md px-2 py-2 text-muted ring-1 ring-inset ring-line hover:bg-canvas focus:z-20 focus:outline-offset-0 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 <span className="sr-only">Previous</span>
                                 &larr;
@@ -147,10 +151,11 @@ const RegistrationsManager = () => {
                                 <button
                                     key={page}
                                     onClick={() => goToPage(page)}
+                                    aria-current={currentPage === page ? "page" : undefined}
                                     className={`relative inline-flex items-center px-4 py-2 text-sm font-semibold ${
                                         currentPage === page
-                                            ? 'z-10 bg-red-600 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600'
-                                            : 'text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0'
+                                            ? 'z-10 bg-[#9f2345] text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600'
+                                            : 'text-ink ring-1 ring-inset ring-line hover:bg-canvas focus:z-20 focus:outline-offset-0'
                                     }`}
                                 >
                                     {page}
@@ -160,7 +165,7 @@ const RegistrationsManager = () => {
                             <button
                                 onClick={nextPage}
                                 disabled={currentPage === totalPagesCount}
-                                className="relative inline-flex items-center rounded-r-md px-2 py-2 text-gray-400 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="relative inline-flex items-center rounded-r-md px-2 py-2 text-muted ring-1 ring-inset ring-line hover:bg-canvas focus:z-20 focus:outline-offset-0 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 <span className="sr-only">Next</span>
                                 &rarr;
@@ -172,18 +177,23 @@ const RegistrationsManager = () => {
         );
     };
 
-    const exportToCSV = (data, filename) => {
+    const exportToCSV = (registrations, filename, history) => {
+        const data = registrations.map(record => ({
+            ...record,
+            registration_year: getRegistrationYear(record) ?? '',
+            previous_registration_years: (history.get(record.id) || []).join(', ')
+        }));
         if (data.length === 0) {
-            alert('No data to export');
+            notify('No data to export');
             return;
         }
 
-        const headers = Object.keys(data[0] || {}).filter(key => key !== 'id');
+        const headers = [...new Set(data.flatMap(Object.keys))].filter(key => key !== 'id');
         const csvContent = [
             headers.join(','),
             ...data.map(row =>
                 headers.map(header => {
-                    const value = row[header] || '';
+                    const value = row[header] ?? '';
                     return `"${value.toString().replace(/"/g, '""')}"`;
                 }).join(',')
             )
@@ -193,30 +203,30 @@ const RegistrationsManager = () => {
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `${filename}-${new Date().toISOString().split('T')[0]}.csv`;
+        a.download = `${filename}-${selectedYear}-${new Date().toISOString().split('T')[0]}.csv`;
         a.click();
         window.URL.revokeObjectURL(url);
     };
 
     const deleteRegistration = async (type, id) => {
-        if (!window.confirm(`Are you sure you want to delete this ${type} registration?`)) return;
+        if (!await confirmAction(`Are you sure you want to delete this ${type} registration?`)) return;
 
         try {
             const collectionName = type === 'volunteer' ? collections.VOLUNTEERS : collections.PARTICIPANTS;
             await firestoreService.delete(collectionName, id);
 
             fetchData();
-            alert(`${type.charAt(0).toUpperCase() + type.slice(1)} registration deleted successfully`);
+            notify(`${type.charAt(0).toUpperCase() + type.slice(1)} registration deleted successfully`);
         } catch (error) {
             console.error(`Error deleting ${type}:`, error);
-            alert(`Failed to delete ${type}: ` + error.message);
+            notify(`Failed to delete ${type}: ` + error.message);
         }
     };
 
     if (loading) {
         return (
             <div className="flex justify-center items-center py-12">
-                <div className="text-lg">Loading registrations...</div>
+                <Skeleton label="Loading registrations" />
             </div>
         );
     }
@@ -226,17 +236,30 @@ const RegistrationsManager = () => {
 
     return (
         <div className="space-y-6">
-            <div className="flex justify-between items-center">
-                <h2 className="text-2xl font-bold text-gray-900">Registrations Management</h2>
-                <div className="flex items-center space-x-3">
+            <div className="flex flex-wrap justify-between items-center gap-3">
+                <h2 className="text-2xl font-bold text-ink">Registrations Management</h2>
+                <div className="flex flex-wrap items-center gap-3">
+                    <label className="flex flex-wrap items-center gap-2 text-sm">
+                        Outreach year
+                        <select
+                            className="rounded-lg border border-line bg-surface px-3 py-2"
+                            value={selectedYear}
+                            onChange={event => setSelectedYear(event.target.value)}
+                        >
+                            {availableYears.map(year => <option key={year} value={year}>{year}</option>)}
+                            <option value="all">All years</option>
+                            <option value="unknown">Unknown year</option>
+                        </select>
+                    </label>
                     {/* Items per page selector */}
                     <select
+                        aria-label="Results per page"
                         value={itemsPerPage}
                         onChange={(e) => {
                             setItemsPerPage(Number(e.target.value));
                             setCurrentPage(1);
                         }}
-                        className="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-red-500"
+                        className="border border-line rounded-lg px-3 py-2 focus:ring-2 focus:ring-red-500"
                     >
                         <option value={5}>5 per page</option>
                         <option value={10}>10 per page</option>
@@ -246,23 +269,24 @@ const RegistrationsManager = () => {
 
                     <input
                         type="text"
+                        aria-label="Search registrations"
                         placeholder="Search registrations..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                        className="px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
                     />
                     {activeTab === 'volunteers' && (
                         <button
-                            onClick={() => exportToCSV(volunteers, 'volunteers')}
-                            className="bg-green-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-green-700"
+                            onClick={() => exportToCSV(filteredVolunteers, 'volunteers', volunteerHistory)}
+                            className="bg-[#123d32] text-white px-4 py-2 rounded-lg font-medium hover:bg-green-700"
                         >
                             Export CSV
                         </button>
                     )}
                     {activeTab === 'participants' && (
                         <button
-                            onClick={() => exportToCSV(participants, 'participants')}
-                            className="bg-green-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-green-700"
+                            onClick={() => exportToCSV(filteredParticipants, 'participants', participantHistory)}
+                            className="bg-[#123d32] text-white px-4 py-2 rounded-lg font-medium hover:bg-green-700"
                         >
                             Export CSV
                         </button>
@@ -271,7 +295,7 @@ const RegistrationsManager = () => {
             </div>
 
             {/* Tabs */}
-            <div className="border-b border-gray-200">
+            <div className="border-b border-line">
                 <nav className="-mb-px flex space-x-8">
                     <button
                         onClick={() => {
@@ -280,8 +304,8 @@ const RegistrationsManager = () => {
                         }}
                         className={`py-2 px-1 border-b-2 font-medium text-sm ${
                             activeTab === 'volunteers'
-                                ? 'border-red-500 text-red-600'
-                                : 'border-transparent text-gray-500 hover:text-gray-700'
+                                ? 'border-red-500 text-cranberry'
+                                : 'border-transparent text-muted hover:text-ink'
                         }`}
                     >
                         Volunteers ({filteredVolunteers.length})
@@ -293,8 +317,8 @@ const RegistrationsManager = () => {
                         }}
                         className={`py-2 px-1 border-b-2 font-medium text-sm ${
                             activeTab === 'participants'
-                                ? 'border-red-500 text-red-600'
-                                : 'border-transparent text-gray-500 hover:text-gray-700'
+                                ? 'border-red-500 text-cranberry'
+                                : 'border-transparent text-muted hover:text-ink'
                         }`}
                     >
                         Participants ({filteredParticipants.length})
@@ -304,8 +328,8 @@ const RegistrationsManager = () => {
 
             {/* Search Results Info */}
             {searchTerm && (
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                    <p className="text-blue-700 text-sm">
+                <div className="bg-canvas border border-line rounded-lg p-4">
+                    <p className="text-muted text-sm">
                         Showing {displayItems.length} of {totalItems} results for "{searchTerm}"
                     </p>
                 </div>
@@ -313,67 +337,72 @@ const RegistrationsManager = () => {
 
             {/* Volunteers Table */}
             {activeTab === 'volunteers' && (
-                <div className="bg-white rounded-lg shadow-md overflow-hidden">
-                    <div className="overflow-x-auto">
-                        <table className="min-w-full divide-y divide-gray-200">
-                            <thead className="bg-gray-50">
-                            <tr>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <div className="panel overflow-hidden">
+                    <div className="ledger-scroll">
+                        <table role="table" className="ledger min-w-full divide-y divide-line">
+                            <thead className="bg-canvas">
+                            <tr role="row">
+                                <th role="columnheader" scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
                                     Name
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th role="columnheader" scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
                                     Contact
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th role="columnheader" scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
                                     Church/Organization
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th role="columnheader" scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
                                     Role
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th role="columnheader" scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
                                     Comments
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th role="columnheader" scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
                                     Registered
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th role="columnheader" scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
                                     Actions
                                 </th>
                             </tr>
                             </thead>
-                            <tbody className="bg-white divide-y divide-gray-200">
+                            <tbody className="bg-surface divide-y divide-line">
                             {displayItems.map((volunteer) => (
-                                <tr key={volunteer.id} className="hover:bg-gray-50">
-                                    <td className="px-6 py-4 whitespace-nowrap">
-                                        <div className="text-sm font-medium text-gray-900">{volunteer.full_name}</div>
+                                <tr role="row" key={volunteer.id} className="hover:bg-canvas">
+                                    <td role="cell" data-label="Name" className="px-6 py-4 whitespace-nowrap">
+                                        <div className="text-sm font-medium text-ink">{volunteer.full_name}</div>
+                                        {!!volunteerHistory.get(volunteer.id)?.length && (
+                                            <div className="text-xs text-muted">
+                                                Previously registered: {volunteerHistory.get(volunteer.id).join(', ')}
+                                            </div>
+                                        )}
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap">
-                                        <div className="text-sm text-gray-900">{volunteer.email}</div>
-                                        <div className="text-sm text-gray-500">{volunteer.phone}</div>
+                                    <td role="cell" data-label="Contact" className="px-6 py-4 whitespace-nowrap">
+                                        <div className="text-sm text-ink">{volunteer.email}</div>
+                                        <div className="text-sm text-muted">{volunteer.phone}</div>
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                    <td role="cell" data-label="Church/Organization" className="px-6 py-4 whitespace-nowrap text-sm text-ink">
                                         {volunteer.church}
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800 capitalize">
+                                    <td role="cell" data-label="Role" className="px-6 py-4 whitespace-nowrap">
+                      <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-canvas text-ink capitalize">
                         {volunteer.role}
                       </span>
                                     </td>
-                                    <td className="px-6 py-4">
-                                        <div className="text-sm text-gray-500 max-w-xs">
+                                    <td role="cell" data-label="Comments" className="px-6 py-4">
+                                        <div className="text-sm text-muted max-w-xs">
                                             {volunteer.additional_comments || '-'}
                                         </div>
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        {new Date(volunteer.createdAt?.toDate() || volunteer.created_at).toLocaleDateString()}
-                                        <div className="text-xs text-gray-400">
-                                            {new Date(volunteer.createdAt?.toDate() || volunteer.created_at).toLocaleTimeString()}
+                                    <td role="cell" data-label="Registered" className="px-6 py-4 whitespace-nowrap text-sm text-muted">
+                                        {getRegistrationDate(volunteer)?.toLocaleDateString() || 'Date unavailable'}
+                                        <div className="text-xs text-muted">
+                                            {getRegistrationYear(volunteer) ?? "Unknown year"}
                                         </div>
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                    <td role="cell" data-label="Actions" className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                         <button
                                             onClick={() => deleteRegistration('volunteer', volunteer.id)}
-                                            className="text-red-600 hover:text-red-900"
+                                            className="text-cranberry hover:text-red-900"
                                         >
                                             Delete
                                         </button>
@@ -389,7 +418,7 @@ const RegistrationsManager = () => {
 
                     {filteredVolunteers.length === 0 && (
                         <div className="text-center py-12">
-                            <div className="text-gray-500">
+                            <div className="text-muted">
                                 {searchTerm ? 'No volunteer registrations match your search.' : 'No volunteer registrations found.'}
                             </div>
                         </div>
@@ -399,68 +428,73 @@ const RegistrationsManager = () => {
 
             {/* Participants Table */}
             {activeTab === 'participants' && (
-                <div className="bg-white rounded-lg shadow-md overflow-hidden">
-                    <div className="overflow-x-auto">
-                        <table className="min-w-full divide-y divide-gray-200">
-                            <thead className="bg-gray-50">
-                            <tr>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <div className="panel overflow-hidden">
+                    <div className="ledger-scroll">
+                        <table role="table" className="ledger min-w-full divide-y divide-line">
+                            <thead className="bg-canvas">
+                            <tr role="row">
+                                <th role="columnheader" scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
                                     Name
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th role="columnheader" scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
                                     Contact
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th role="columnheader" scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
                                     Demographics
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th role="columnheader" scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
                                     Address
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th role="columnheader" scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
                                     Special Needs
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th role="columnheader" scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
                                     Registered
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th role="columnheader" scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
                                     Actions
                                 </th>
                             </tr>
                             </thead>
-                            <tbody className="bg-white divide-y divide-gray-200">
+                            <tbody className="bg-surface divide-y divide-line">
                             {displayItems.map((participant) => (
-                                <tr key={participant.id} className="hover:bg-gray-50">
-                                    <td className="px-6 py-4 whitespace-nowrap">
-                                        <div className="text-sm font-medium text-gray-900">{participant.full_name}</div>
+                                <tr role="row" key={participant.id} className="hover:bg-canvas">
+                                    <td role="cell" data-label="Name" className="px-6 py-4 whitespace-nowrap">
+                                        <div className="text-sm font-medium text-ink">{participant.full_name}</div>
+                                        {!!participantHistory.get(participant.id)?.length && (
+                                            <div className="text-xs text-muted">
+                                                Previously registered: {participantHistory.get(participant.id).join(', ')}
+                                            </div>
+                                        )}
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                    <td role="cell" data-label="Contact" className="px-6 py-4 whitespace-nowrap text-sm text-ink">
                                         {participant.phone}
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap">
-                                        <div className="text-sm text-gray-900 capitalize">{participant.sex}</div>
-                                        <div className="text-sm text-gray-500">Age: {participant.age}</div>
-                                        <div className="text-sm text-gray-500">{participant.religion}</div>
+                                    <td role="cell" data-label="Demographics" className="px-6 py-4 whitespace-nowrap">
+                                        <div className="text-sm text-ink capitalize">{participant.sex}</div>
+                                        <div className="text-sm text-muted">Age: {participant.age}</div>
+                                        <div className="text-sm text-muted">{participant.religion}</div>
                                     </td>
-                                    <td className="px-6 py-4">
-                                        <div className="text-sm text-gray-900 max-w-xs">
+                                    <td role="cell" data-label="Address" className="px-6 py-4">
+                                        <div className="text-sm text-ink max-w-xs">
                                             {participant.address}
                                         </div>
                                     </td>
-                                    <td className="px-6 py-4">
-                                        <div className="text-sm text-gray-500 max-w-xs">
+                                    <td role="cell" data-label="Special Needs" className="px-6 py-4">
+                                        <div className="text-sm text-muted max-w-xs">
                                             {participant.special_needs || '-'}
                                         </div>
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        {new Date(participant.createdAt?.toDate() || participant.created_at).toLocaleDateString()}
-                                        <div className="text-xs text-gray-400">
-                                            {new Date(participant.createdAt?.toDate() || participant.created_at).toLocaleTimeString()}
+                                    <td role="cell" data-label="Registered" className="px-6 py-4 whitespace-nowrap text-sm text-muted">
+                                        {getRegistrationDate(participant)?.toLocaleDateString() || 'Date unavailable'}
+                                        <div className="text-xs text-muted">
+                                            {getRegistrationYear(participant) ?? "Unknown year"}
                                         </div>
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                    <td role="cell" data-label="Actions" className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                         <button
                                             onClick={() => deleteRegistration('participant', participant.id)}
-                                            className="text-red-600 hover:text-red-900"
+                                            className="text-cranberry hover:text-red-900"
                                         >
                                             Delete
                                         </button>
@@ -476,7 +510,7 @@ const RegistrationsManager = () => {
 
                     {filteredParticipants.length === 0 && (
                         <div className="text-center py-12">
-                            <div className="text-gray-500">
+                            <div className="text-muted">
                                 {searchTerm ? 'No participant registrations match your search.' : 'No participant registrations found.'}
                             </div>
                         </div>

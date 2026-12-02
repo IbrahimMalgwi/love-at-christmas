@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { Skeleton } from '../components/ui';
 import { firestoreService, collections } from '../services/firestore';
 import FAQAccordion from '../components/faq/FAQAccordion';
 import FAQSearch from '../components/faq/FAQSearch';
@@ -56,27 +57,27 @@ const FAQPage = () => {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-gray-50 py-8">
+            <div className="min-h-screen bg-canvas py-8">
                 <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="text-center">Loading FAQs...</div>
+                    <Skeleton label="Loading FAQs" />
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-gray-50 py-8">
+        <div className="min-h-screen bg-canvas py-8">
             <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
                 {/* Header */}
                 <div className="text-center mb-12">
-                    <h1 className="text-4xl font-bold text-gray-900 mb-4">Frequently Asked Questions</h1>
-                    <p className="text-xl text-gray-600">
+                    <h1 className="text-4xl font-bold text-ink mb-4">Frequently Asked Questions</h1>
+                    <p className="text-xl text-muted">
                         Find answers to common questions about Love at Christmas
                     </p>
                 </div>
 
                 {/* Search and Filter */}
-                <div className="bg-white rounded-lg shadow-md p-6 mb-8">
+                <div className="panel p-6 mb-8">
                     <FAQSearch
                         searchTerm={searchTerm}
                         onSearchChange={setSearchTerm}
@@ -96,8 +97,8 @@ const FAQPage = () => {
                                 if (categoryFaqs.length === 0) return null;
 
                                 return (
-                                    <div key={category.value} className="bg-white rounded-lg shadow-md overflow-hidden">
-                                        <div className="bg-red-600 px-6 py-4">
+                                    <div key={category.value} className="panel overflow-hidden">
+                                        <div className="bg-[#9f2345] px-6 py-4">
                                             <h2 className="text-xl font-bold text-white">{category.label}</h2>
                                         </div>
                                         <div className="p-6">
@@ -107,8 +108,8 @@ const FAQPage = () => {
                                 );
                             })
                     ) : (
-                        <div className="bg-white rounded-lg shadow-md overflow-hidden">
-                            <div className="bg-red-600 px-6 py-4">
+                        <div className="panel overflow-hidden">
+                            <div className="bg-[#9f2345] px-6 py-4">
                                 <h2 className="text-xl font-bold text-white">
                                     {categories.find(cat => cat.value === selectedCategory)?.label}
                                 </h2>
@@ -122,29 +123,29 @@ const FAQPage = () => {
 
                 {filteredFaqs.length === 0 && (
                     <div className="text-center py-12">
-                        <div className="text-gray-500 text-lg mb-4">No FAQs found matching your criteria.</div>
-                        <p className="text-gray-600">
+                        <div className="text-muted text-lg mb-4">No FAQs found matching your criteria.</div>
+                        <p className="text-muted">
                             Please try different search terms or browse all categories.
                         </p>
                     </div>
                 )}
 
                 {/* Contact Section */}
-                <div className="mt-12 bg-white rounded-lg shadow-md p-8 text-center">
-                    <h2 className="text-2xl font-bold text-gray-900 mb-4">Still Have Questions?</h2>
-                    <p className="text-gray-600 mb-6">
+                <div className="mt-12 panel p-8 text-center">
+                    <h2 className="text-2xl font-bold text-ink mb-4">Still Have Questions?</h2>
+                    <p className="text-muted mb-6">
                         We're here to help! Contact us directly and we'll get back to you as soon as possible.
                     </p>
                     <div className="flex flex-col sm:flex-row justify-center gap-4">
                         <a
                             href="tel:+2348000000000"
-                            className="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-red-600 hover:bg-red-700"
+                            className="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-[#9f2345] hover:bg-[#811939]"
                         >
                             📞 Call Us
                         </a>
                         <a
                             href="mailto:info@loveatchristmas.org"
-                            className="inline-flex items-center px-6 py-3 border border-gray-300 text-base font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
+                            className="inline-flex items-center px-6 py-3 border border-line text-base font-medium rounded-md text-ink bg-surface hover:bg-canvas"
                         >
                             ✉️ Email Us
                         </a>

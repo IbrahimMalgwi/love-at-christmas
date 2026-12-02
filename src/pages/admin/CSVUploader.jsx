@@ -120,19 +120,19 @@ const CSVUploader = ({ onUploadComplete }) => {
     };
 
     return (
-        <div className="bg-white rounded-lg shadow-md p-6 space-y-4">
-            <h3 className="text-lg font-semibold text-gray-900">CSV Data Upload</h3>
+        <div className="panel p-6 space-y-4">
+            <h3 className="text-lg font-semibold text-ink">CSV Data Upload</h3>
 
             <div className="space-y-4">
                 {/* Collection Selection */}
                 <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-ink mb-2">
                         Select Collection
                     </label>
                     <select
                         value={collectionType}
                         onChange={(e) => setCollectionType(e.target.value)}
-                        className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                        className="w-full border border-line rounded-lg px-3 py-2 focus:ring-2 focus:ring-red-500 focus:border-transparent"
                     >
                         {collectionOptions.map(option => (
                             <option key={option.value} value={option.value}>
@@ -144,10 +144,10 @@ const CSVUploader = ({ onUploadComplete }) => {
 
                 {/* File Upload */}
                 <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-ink mb-2">
                         Upload CSV File
                     </label>
-                    <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                    <div className="border-2 border-dashed border-line rounded-lg p-6 text-center">
                         <input
                             id="csv-file-input"
                             type="file"
@@ -159,18 +159,18 @@ const CSVUploader = ({ onUploadComplete }) => {
 
                         {!selectedFile ? (
                             <label htmlFor="csv-file-input" className="cursor-pointer">
-                                <div className="mx-auto h-12 w-12 text-gray-400">
+                                <div className="mx-auto h-12 w-12 text-muted">
                                     <svg className="w-full h-full" fill="none" stroke="currentColor" viewBox="0 0 48 48">
                                         <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                                     </svg>
                                 </div>
-                                <p className="mt-2 text-sm text-gray-600">
-                                    <span className="font-medium text-red-600 hover:text-red-500">
+                                <p className="mt-2 text-sm text-muted">
+                                    <span className="font-medium text-cranberry hover:text-cranberry">
                                         Click to upload
                                     </span>{' '}
                                     or drag and drop
                                 </p>
-                                <p className="text-xs text-gray-500 mt-1">
+                                <p className="text-xs text-muted mt-1">
                                     CSV files only (Max 10MB)
                                 </p>
                             </label>
@@ -184,8 +184,8 @@ const CSVUploader = ({ onUploadComplete }) => {
                                             </svg>
                                         </div>
                                         <div className="ml-3">
-                                            <p className="text-sm font-medium text-gray-900">{selectedFile.name}</p>
-                                            <p className="text-xs text-gray-500">
+                                            <p className="text-sm font-medium text-ink">{selectedFile.name}</p>
+                                            <p className="text-xs text-muted">
                                                 {(selectedFile.size / 1024).toFixed(2)} KB
                                             </p>
                                         </div>
@@ -193,7 +193,7 @@ const CSVUploader = ({ onUploadComplete }) => {
                                     <button
                                         onClick={removeFile}
                                         type="button"
-                                        className="text-red-600 hover:text-red-900"
+                                        className="text-cranberry hover:text-red-900"
                                         disabled={uploading}
                                     >
                                         Remove
@@ -213,7 +213,7 @@ const CSVUploader = ({ onUploadComplete }) => {
                         </div>
                         <div className="w-full bg-gray-200 rounded-full h-2">
                             <div
-                                className="bg-green-600 h-2 rounded-full transition-all duration-300"
+                                className="bg-[#123d32] h-2 rounded-full transition-all duration-300"
                                 style={{ width: `${progress}%` }}
                             ></div>
                         </div>
@@ -222,7 +222,7 @@ const CSVUploader = ({ onUploadComplete }) => {
 
                 {/* Errors */}
                 {errors.length > 0 && (
-                    <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+                    <div className="bg-canvas border border-red-200 rounded-lg p-4">
                         <div className="flex">
                             <div className="flex-shrink-0">
                                 <svg className="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
@@ -231,7 +231,7 @@ const CSVUploader = ({ onUploadComplete }) => {
                             </div>
                             <div className="ml-3">
                                 <h3 className="text-sm font-medium text-red-800">Upload Errors</h3>
-                                <div className="mt-2 text-sm text-red-700">
+                                <div className="mt-2 text-sm text-cranberry">
                                     <ul className="list-disc pl-5 space-y-1">
                                         {errors.map((error, index) => (
                                             <li key={index}>{error}</li>
@@ -254,7 +254,7 @@ const CSVUploader = ({ onUploadComplete }) => {
                             </div>
                             <div className="ml-3">
                                 <h3 className="text-sm font-medium text-green-800">Upload Successful!</h3>
-                                <div className="mt-2 text-sm text-green-700">
+                                <div className="mt-2 text-sm text-cranberry">
                                     <p>{result.message}</p>
                                     {result.errors && result.errors.length > 0 && (
                                         <div className="mt-2">
@@ -284,7 +284,7 @@ const CSVUploader = ({ onUploadComplete }) => {
                     <button
                         onClick={downloadTemplate}
                         type="button"
-                        className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 text-sm font-medium"
+                        className="px-4 py-2 border border-line rounded-lg text-ink hover:bg-canvas text-sm font-medium"
                     >
                         Download Template
                     </button>
@@ -292,16 +292,16 @@ const CSVUploader = ({ onUploadComplete }) => {
                     <button
                         onClick={handleUpload}
                         disabled={!selectedFile || uploading}
-                        className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+                        className="flex-1 px-4 py-2 bg-[#9f2345] text-white rounded-lg font-medium hover:bg-[#811939] disabled:opacity-50 disabled:cursor-not-allowed text-sm"
                     >
                         {uploading ? 'Uploading...' : 'Upload CSV'}
                     </button>
                 </div>
 
                 {/* Instructions */}
-                <div className="border-t border-gray-200 pt-4">
-                    <h4 className="text-sm font-medium text-gray-900 mb-2">How to upload CSV:</h4>
-                    <ol className="text-xs text-gray-600 space-y-1 list-decimal pl-5">
+                <div className="border-t border-line pt-4">
+                    <h4 className="text-sm font-medium text-ink mb-2">How to upload CSV:</h4>
+                    <ol className="text-xs text-muted space-y-1 list-decimal pl-5">
                         <li>Download the template for your selected collection</li>
                         <li>Fill in the data using Excel, Google Sheets, or any text editor</li>
                         <li>Save as CSV format (UTF-8 encoding recommended)</li>

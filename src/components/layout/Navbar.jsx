@@ -1,9 +1,14 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { AnimatePresence, m as motion, useReducedMotion } from 'framer-motion';
+import { Menu, X } from 'lucide-react';
+import { fade, rise, stagger } from '../../lib/motion';
 import { useAuth } from '../../context/AuthContext';
 
 const Navbar = () => {
     const [isOpen, setIsOpen] = useState(false);
+    const toggleRef = useRef(null);
+    const reduced = useReducedMotion();
     const location = useLocation();
     const { isAdmin, signOut } = useAuth();
 
@@ -36,13 +41,18 @@ const Navbar = () => {
     };
 
     return (
-        <nav className="bg-white shadow-lg sticky top-0 z-50">
+        <nav aria-label="Main navigation" className="sticky top-0 z-50 border-b border-line bg-surface [background:color-mix(in_srgb,var(--surface)_90%,transparent)] shadow-panel backdrop-blur-md" onKeyDown={event => {
+            if (event.key === 'Escape' && isOpen) {
+                setIsOpen(false);
+                toggleRef.current?.focus();
+            }
+        }}>
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex justify-between h-16">
                     <div className="flex items-center">
                         <Link to="/" className="flex-shrink-0 flex items-center">
                             <img
-                                src="/logo.png"
+                                src="/logo.webp" width="40" height="40"
                                 alt="Love at Christmas Logo"
                                 className="h-10 w-10 object-contain"
                                 onError={(e) => {
@@ -55,22 +65,23 @@ const Navbar = () => {
                             <div className="w-10 h-10 bg-gradient-to-r from-red-500 to-red-600 rounded-full flex items-center justify-center text-white font-bold text-lg hidden">
                                 LAC
                             </div>
-                            <span className="ml-3 text-xl font-bold text-gray-800">
+                            <span className="ml-2 font-display text-lg font-bold text-ink sm:text-xl">
                                 Love at Christmas
                             </span>
                         </Link>
                     </div>
 
                     {/* Desktop Navigation */}
-                    <div className="hidden md:flex items-center space-x-8">
+                    <div className="hidden lg:flex items-center gap-2">
                         {navItems.map((item) => (
                             <Link
                                 key={item.name}
                                 to={item.path}
+                                aria-current={isActive(item.path) ? 'page' : undefined}
                                 className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                                     isActive(item.path)
-                                        ? 'text-red-600 border-b-2 border-red-600'
-                                        : 'text-gray-700 hover:text-red-600'
+                                        ? 'text-cranberry border-b-2 border-red-600'
+                                        : 'text-ink hover:text-cranberry'
                                 }`}
                             >
                                 {item.name}
@@ -82,13 +93,13 @@ const Navbar = () => {
                             <div className="flex items-center space-x-4">
                                 <Link
                                     to="/admin/dashboard"
-                                    className="px-3 py-2 rounded-md text-sm font-medium text-green-600 hover:text-green-700 border border-green-600 hover:bg-green-50 transition-colors"
+                                    className="px-3 py-2 rounded-md text-sm font-medium text-cranberry hover:text-cranberry border border-line hover:bg-canvas transition-colors"
                                 >
                                     Admin Dashboard
                                 </Link>
                                 <button
                                     onClick={handleLogout}
-                                    className="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-red-600 transition-colors"
+                                    className="px-3 py-2 rounded-md text-sm font-medium text-ink hover:text-cranberry transition-colors"
                                 >
                                     Logout
                                 </button>
@@ -96,7 +107,7 @@ const Navbar = () => {
                         ) : (
                             <Link
                                 to="/admin/login"
-                                className="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-red-600 transition-colors border border-gray-300 hover:border-red-300"
+                                className="px-3 py-2 rounded-md text-sm font-medium text-ink hover:text-cranberry transition-colors border border-line hover:border-red-300"
                             >
                                 Admin Login
                             </Link>
@@ -104,64 +115,48 @@ const Navbar = () => {
                     </div>
 
                     {/* Mobile menu button */}
-                    <div className="md:hidden flex items-center">
+                    <div className="lg:hidden flex items-center">
                         <button
+                            ref={toggleRef}
+                            aria-expanded={isOpen}
+                            aria-controls={isOpen ? 'mobile-menu' : undefined}
+                            aria-label={isOpen ? 'Close menu' : 'Open menu'}
                             onClick={() => setIsOpen(!isOpen)}
-                            className="inline-flex items-center justify-center p-2 rounded-md text-gray-700 hover:text-red-600 focus:outline-none"
+                            className="action action-secondary !px-3"
                         >
-                            <svg
-                                className="h-6 w-6"
-                                stroke="currentColor"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                            >
-                                {isOpen ? (
-                                    <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth={2}
-                                        d="M6 18L18 6M6 6l12 12"
-                                    />
-                                ) : (
-                                    <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth={2}
-                                        d="M4 6h16M4 12h16M4 18h16"
-                                    />
-                                )}
-                            </svg>
+                            {isOpen ? <X size={22} /> : <Menu size={22} />}
                         </button>
                     </div>
                 </div>
 
                 {/* Mobile Menu */}
+                <AnimatePresence>
                 {isOpen && (
-                    <div className="md:hidden">
-                        <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-white border-t">
+                    <motion.div id="mobile-menu" className="lg:hidden" variants={reduced ? fade : rise} initial="hidden" animate="visible" exit="exit">
+                        <motion.div variants={stagger} className="max-h-[75dvh] space-y-1 overflow-y-auto border-t border-line px-2 pb-3 pt-2">
                             {navItems.map((item) => (
-                                <Link
-                                    key={item.name}
+                                <motion.div key={item.name} variants={reduced ? fade : rise}><Link
                                     to={item.path}
+                                aria-current={isActive(item.path) ? 'page' : undefined}
                                     onClick={() => setIsOpen(false)}
                                     className={`block px-3 py-2 rounded-md text-base font-medium ${
                                         isActive(item.path)
-                                            ? 'text-red-600 bg-red-50'
-                                            : 'text-gray-700 hover:text-red-600 hover:bg-gray-50'
+                                            ? 'text-cranberry bg-canvas'
+                                            : 'text-ink hover:text-cranberry hover:bg-canvas'
                                     }`}
                                 >
                                     {item.name}
-                                </Link>
+                                </Link></motion.div>
                             ))}
 
                             {/* Mobile Admin Login/Logout */}
-                            <div className="border-t border-gray-200 pt-2">
+                            <div className="border-t border-line pt-2">
                                 {isAdmin ? (
                                     <>
                                         <Link
                                             to="/admin/dashboard"
                                             onClick={() => setIsOpen(false)}
-                                            className="block px-3 py-2 rounded-md text-base font-medium text-green-600 bg-green-50 hover:bg-green-100"
+                                            className="block px-3 py-2 rounded-md text-base font-medium text-cranberry bg-canvas hover:bg-canvas"
                                         >
                                             Admin Dashboard
                                         </Link>
@@ -170,7 +165,7 @@ const Navbar = () => {
                                                 handleLogout();
                                                 setIsOpen(false);
                                             }}
-                                            className="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-red-600 hover:bg-gray-50"
+                                            className="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-ink hover:text-cranberry hover:bg-canvas"
                                         >
                                             Logout
                                         </button>
@@ -179,15 +174,16 @@ const Navbar = () => {
                                     <Link
                                         to="/admin/login"
                                         onClick={() => setIsOpen(false)}
-                                        className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-red-600 hover:bg-gray-50 border border-gray-200"
+                                        className="block px-3 py-2 rounded-md text-base font-medium text-ink hover:text-cranberry hover:bg-canvas border border-line"
                                     >
                                         Admin Login
                                     </Link>
                                 )}
                             </div>
-                        </div>
-                    </div>
+                        </motion.div>
+                    </motion.div>
                 )}
+                </AnimatePresence>
             </div>
         </nav>
     );

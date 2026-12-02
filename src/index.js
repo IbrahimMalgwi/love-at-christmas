@@ -1,12 +1,30 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';
-import App from './App';
+import { BrowserRouter, useLocation } from 'react-router-dom';
+import HeroSection from './components/home/HeroSection';
+
+const App = lazy(() => import('./App'));
+
+function StartupView() {
+  const { pathname } = useLocation();
+  if (pathname !== '/') return null;
+
+  return (
+    <main className="pt-16">
+      <HeroSection />
+    </main>
+  );
+}
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <React.StrictMode>
-    <App />
+    <BrowserRouter>
+      <Suspense fallback={<StartupView />}>
+        <App />
+      </Suspense>
+    </BrowserRouter>
   </React.StrictMode>
 );
 

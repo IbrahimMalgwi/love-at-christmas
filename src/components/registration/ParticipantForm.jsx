@@ -1,5 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { CircleCheck } from 'lucide-react';
+import { Button, Reveal } from '../ui';
 import { firestoreService, collections } from '../../services/firestore';
+import { getOutreachYear, readRegistrationReceipt, registrationIdentity, saveRegistrationReceipt } from '../../utils/registration';
 import FormInput from '../forms/FormInput';
 
 const ParticipantForm = () => {
@@ -15,6 +18,21 @@ const ParticipantForm = () => {
     const [errors, setErrors] = useState({});
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSubmitted, setIsSubmitted] = useState(false);
+
+    const identity = registrationIdentity(formData);
+    const year = getOutreachYear();
+    const [receipt, setReceipt] = useState(null);
+    const [rememberRegistration, setRememberRegistration] = useState(false);
+    const previousYears = receipt?.identity === identity ? receipt.years : [];
+
+    useEffect(() => {
+        if (!identity) return;
+        let current = true;
+        readRegistrationReceipt(identity).then(years => {
+            if (current) setReceipt({ identity, years });
+        });
+        return () => { current = false; };
+    }, [identity]);
 
     const sexOptions = [
         { value: 'male', label: 'Male' },
@@ -81,9 +99,11 @@ const ParticipantForm = () => {
         try {
             await firestoreService.add(collections.PARTICIPANTS, {
                 ...formData,
-                age: parseInt(formData.age)
+                age: parseInt(formData.age),
+                registration_year: year
             });
 
+            void saveRegistrationReceipt(identity, year, rememberRegistration);
             setIsSubmitted(true);
             setFormData({
                 full_name: '',
@@ -104,22 +124,22 @@ const ParticipantForm = () => {
 
     if (isSubmitted) {
         return (
-            <div className="text-center py-8">
-                <div className="text-green-600 text-6xl mb-4">✅</div>
-                <h2 className="text-2xl font-bold text-gray-900 mb-2">Registration Successful!</h2>
-                <p className="text-gray-600 mb-4">
+            <Reveal role="status" className="py-8 text-center">
+                <CircleCheck aria-hidden="true" className="mx-auto mb-4 text-cranberry" size={52} />
+                <h2 className="text-2xl font-bold text-ink mb-2">Registration Successful!</h2>
+                <p className="text-muted mb-4">
                     Thank you for registering as a participant in Love at Christmas.
                 </p>
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-muted">
                     We'll contact you with details about the event and how to receive your Christmas package.
                 </p>
-            </div>
+            </Reveal>
         );
     }
 
     return (
         <form onSubmit={handleSubmit} className="space-y-6">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">Participant Registration</h2>
+            <h2 className="text-2xl font-bold">1. Your details for {year}</h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <FormInput
@@ -200,19 +220,36 @@ const ParticipantForm = () => {
                 placeholder="Any special requirements, medical conditions, or specific needs we should know about..."
             />
 
-            {errors.submit && (
-                <div className="text-red-600 text-sm">{errors.submit}</div>
+            {previousYears.length > 0 && (
+                <p role="status" className="rounded-xl border border-line bg-canvas p-4 text-sm">
+                    A registration for these details was submitted on this device for {previousYears.join(', ')}. You can still submit a new registration.
+                </p>
             )}
 
-            <button
+            <h3 className="text-xl font-semibold">2. Submit registration</h3>
+            {errors.submit && (
+                <div role="alert" className="text-cranberry text-sm">{errors.submit}</div>
+            )}
+
+            <label className="flex items-start gap-2 text-sm text-muted">
+                <input
+                    type="checkbox"
+                    checked={rememberRegistration}
+                    onChange={event => setRememberRegistration(event.target.checked)}
+                    className="mt-1"
+                />
+                Remember my registration year on this device.
+            </label>
+
+            <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full bg-red-600 text-white py-3 px-4 rounded-lg font-semibold hover:bg-red-700 focus:ring-2 focus:ring-red-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="w-full bg-[#9f2345] text-white py-3 px-4 rounded-lg font-semibold hover:bg-[#811939] focus:ring-2 focus:ring-red-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
                 {isSubmitting ? 'Submitting...' : 'Register as Participant'}
-            </button>
+            </Button>
 
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <div className="bg-surface border border-line rounded-lg p-4">
                 <p className="text-blue-800 text-sm">
                     <strong>Note:</strong> All information provided is kept confidential and used solely
                     for the purpose of the Love at Christmas program. We respect your privacy and
