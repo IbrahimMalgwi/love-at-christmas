@@ -58,7 +58,9 @@ const RegistrationsManager = () => {
                 (selectedAgeGroup === 'age11' && hasValidAge && age === 11) ||
                 (selectedAgeGroup === 'age12to19' && hasValidAge && age >= 12 && age <= 19) ||
                 (selectedAgeGroup === 'age20to35' && hasValidAge && age >= 20 && age <= 35) ||
-                (selectedAgeGroup === 'age36plus' && hasValidAge && age >= 36);
+                (selectedAgeGroup === 'age36plus' && hasValidAge && age >= 36) ||
+                (selectedAgeGroup === 'age17below' && hasValidAge && age <= 17) ||
+                (selectedAgeGroup === 'age18plus' && hasValidAge && age >= 18);
 
             return sexMatches && religionMatches && ageMatches;
         });
@@ -338,6 +340,8 @@ const RegistrationsManager = () => {
                                 <option value="age12to19">12–19</option>
                                 <option value="age20to35">20–35</option>
                                 <option value="age36plus">36 and above</option>
+                                <option value="age17below">17 and below</option>
+                                <option value="age18plus">18 and above</option>
                             </select>
                         </>
                     )}
