@@ -26,6 +26,9 @@ const RegistrationsManager = () => {
     const [participants, setParticipants] = useState([]);
     const [selectedYear, setSelectedYear] = useState(() => String(getOutreachYear()));
     const [searchTerm, setSearchTerm] = useState('');
+    const [selectedSex, setSelectedSex] = useState('all');
+    const [selectedReligion, setSelectedReligion] = useState('all');
+    const [selectedAgeGroup, setSelectedAgeGroup] = useState('all');
     const [loading, setLoading] = useState(true);
 
     // Pagination state
@@ -40,7 +43,32 @@ const RegistrationsManager = () => {
             (!lowerSearch || fields.some(field => String(record[field] ?? '').toLowerCase().includes(lowerSearch)));
     });
     const filteredVolunteers = reportFilter(volunteers, ['full_name', 'email', 'phone', 'church', 'role']);
-    const filteredParticipants = reportFilter(participants, ['full_name', 'phone', 'address', 'religion']);
+    const filteredParticipants = reportFilter(participants, ['full_name', 'phone', 'address', 'religion', 'sex'])
+        .filter(participant => {
+            const sexMatches = selectedSex === 'all' ||
+                String(participant.sex ?? '').toLowerCase() === selectedSex;
+            const religionMatches = selectedReligion === 'all' ||
+                String(participant.religion ?? '').toLowerCase() === selectedReligion.toLowerCase();
+            const age = Number(participant.age);
+            const hasValidAge = participant.age !== null &&
+                participant.age !== undefined &&
+                String(participant.age).trim() !== '' &&
+                Number.isFinite(age);
+            const ageMatches = selectedAgeGroup === 'all' ||
+                (selectedAgeGroup === 'age11' && hasValidAge && age === 11) ||
+                (selectedAgeGroup === 'age12to19' && hasValidAge && age >= 12 && age <= 19) ||
+                (selectedAgeGroup === 'age20to35' && hasValidAge && age >= 20 && age <= 35) ||
+                (selectedAgeGroup === 'age36plus' && hasValidAge && age >= 36);
+
+            return sexMatches && religionMatches && ageMatches;
+        });
+    const participantSexOptions = [...new Set(participants.map(participant => String(participant.sex ?? '').trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b));
+    const participantReligionOptions = [...new Set(participants.map(participant => String(participant.religion ?? '').trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b));
+    const hasParticipantFilters = selectedSex !== 'all' ||
+        selectedReligion !== 'all' ||
+        selectedAgeGroup !== 'all';
     const volunteerHistory = useMemo(() => previousYearsById(volunteers), [volunteers]);
     const participantHistory = useMemo(() => previousYearsById(participants), [participants]);
 
@@ -50,7 +78,7 @@ const RegistrationsManager = () => {
 
     useEffect(() => {
         setCurrentPage(1);
-    }, [searchTerm, selectedYear]);
+    }, [searchTerm, selectedYear, selectedSex, selectedReligion, selectedAgeGroup]);
 
     const fetchData = async () => {
         try {
@@ -275,6 +303,44 @@ const RegistrationsManager = () => {
                         onChange={(e) => setSearchTerm(e.target.value)}
                         className="px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
                     />
+                    {activeTab === 'participants' && (
+                        <>
+                            <select
+                                aria-label="Filter participants by sex"
+                                value={selectedSex}
+                                onChange={event => setSelectedSex(event.target.value)}
+                                className="border border-line rounded-lg px-3 py-2 focus:ring-2 focus:ring-red-500"
+                            >
+                                <option value="all">All sexes</option>
+                                {participantSexOptions.map(sex => (
+                                    <option key={sex} value={sex.toLowerCase()}>{sex}</option>
+                                ))}
+                            </select>
+                            <select
+                                aria-label="Filter participants by religion"
+                                value={selectedReligion}
+                                onChange={event => setSelectedReligion(event.target.value)}
+                                className="border border-line rounded-lg px-3 py-2 focus:ring-2 focus:ring-red-500"
+                            >
+                                <option value="all">All religions</option>
+                                {participantReligionOptions.map(religion => (
+                                    <option key={religion} value={religion}>{religion}</option>
+                                ))}
+                            </select>
+                            <select
+                                aria-label="Filter participants by age"
+                                value={selectedAgeGroup}
+                                onChange={event => setSelectedAgeGroup(event.target.value)}
+                                className="border border-line rounded-lg px-3 py-2 focus:ring-2 focus:ring-red-500"
+                            >
+                                <option value="all">All ages</option>
+                                <option value="age11">11</option>
+                                <option value="age12to19">12–19</option>
+                                <option value="age20to35">20–35</option>
+                                <option value="age36plus">36 and above</option>
+                            </select>
+                        </>
+                    )}
                     {activeTab === 'volunteers' && (
                         <button
                             onClick={() => exportToCSV(filteredVolunteers, 'volunteers', volunteerHistory)}
@@ -511,7 +577,9 @@ const RegistrationsManager = () => {
                     {filteredParticipants.length === 0 && (
                         <div className="text-center py-12">
                             <div className="text-muted">
-                                {searchTerm ? 'No participant registrations match your search.' : 'No participant registrations found.'}
+                                {searchTerm || hasParticipantFilters
+                                    ? 'No participant registrations match your search and filters.'
+                                    : 'No participant registrations found.'}
                             </div>
                         </div>
                     )}
