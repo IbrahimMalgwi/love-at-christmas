@@ -20,6 +20,7 @@ const ParticipantForm = () => {
     const [errors, setErrors] = useState({});
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSubmitted, setIsSubmitted] = useState(false);
+    const [registrationNotice, setRegistrationNotice] = useState('');
 
     const identity = registrationIdentity(formData);
     const year = getOutreachYear();
@@ -111,7 +112,16 @@ const ParticipantForm = () => {
         setIsSubmitting(true);
 
         try {
-            if (await firestoreService.hasParticipantIdentityForYear(identity, formData.phone, year)) {
+            let registrationCheckUnavailable = false;
+            let alreadyRegistered = false;
+            try {
+                alreadyRegistered = await firestoreService.hasParticipantIdentityForYear(identity, formData.phone, year);
+            } catch (error) {
+                console.error('Error checking existing participant registration:', error);
+                registrationCheckUnavailable = true;
+            }
+
+            if (alreadyRegistered) {
                 setErrors({ submit: `A participant with this name and phone number is already registered for ${year}.` });
                 return;
             }
@@ -124,10 +134,19 @@ const ParticipantForm = () => {
 
             void saveRegistrationReceipt(identity, year, rememberRegistration);
             resetForm();
+            setRegistrationNotice(registrationCheckUnavailable
+                ? `Your registration was received, but we could not verify existing registrations for ${year}.`
+                : '');
             setIsSubmitted(true);
         } catch (error) {
             console.error('Error submitting form:', error);
-            setErrors({ submit: 'Failed to submit form. Please try again.' });
+            setErrors({
+                submit: error?.code === 'permission-denied'
+                    ? 'Registration could not be saved because the database denied access. Please contact the event organizers.'
+                    : error?.code === 'unavailable'
+                        ? 'Could not connect to the registration service. Check your internet connection and try again.'
+                        : 'Failed to submit form. Please try again.'
+            });
         } finally {
             setIsSubmitting(false);
         }
@@ -144,8 +163,14 @@ const ParticipantForm = () => {
                 <p className="text-sm text-muted">
                     We'll contact you with details about the event and how to receive your Christmas package.
                 </p>
+                {registrationNotice && (
+                    <p role="status" className="mt-4 rounded-xl border border-line bg-canvas p-4 text-sm text-muted">
+                        {registrationNotice}
+                    </p>
+                )}
                 <Button className="mt-6" onClick={() => {
                     resetForm();
+                    setRegistrationNotice('');
                     setIsSubmitted(false);
                 }}>
                     Register another participant
