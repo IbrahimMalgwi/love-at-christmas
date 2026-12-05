@@ -13,9 +13,28 @@ import {
     orderBy,
     serverTimestamp
 } from '../firebase/config';
+import { getRegistrationYear, registrationIdentity, registrationPhoneLookupValues } from '../utils/registration';
 
 // Generic CRUD operations
 export const firestoreService = {
+    hasParticipantIdentityForYear: async (identity, phone, year) => {
+        if (!identity) throw new Error('A valid participant identity is required.');
+        if (!Number.isInteger(year)) throw new Error('A valid registration year is required.');
+
+        const phoneValues = registrationPhoneLookupValues(phone);
+        if (phoneValues.length === 0) return false;
+
+        const q = query(
+            collection(db, collections.PARTICIPANTS),
+            where('phone', 'in', phoneValues)
+        );
+        const querySnapshot = await getDocs(q);
+        return querySnapshot.docs.some(participant => {
+            const data = participant.data();
+            return registrationIdentity(data) === identity && getRegistrationYear(data) === year;
+        });
+    },
+
     // Get all documents from a collection
     getAll: async (collectionName, orderField = 'createdAt', orderDirection = 'desc') => {
         try {

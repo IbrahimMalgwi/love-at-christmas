@@ -1,4 +1,4 @@
-import { getOutreachYear, getRegistrationYear, registrationIdentity } from './registration';
+import { getOutreachYear, getRegistrationYear, registrationIdentity, registrationPhoneLookupValues } from './registration';
 
 test('uses the Lagos calendar at the year boundary', () => {
     expect(getOutreachYear(new Date('2025-12-31T23:15:00Z'))).toBe(2026);
@@ -16,4 +16,13 @@ test('matches names and Nigerian phone numbers across formatting variants', () =
     expect(first).toBe(registrationIdentity({ full_name: 'ADA OKEKE', phone: '+234 801 234 5678' }));
     expect(first).not.toBe(registrationIdentity({ full_name: 'Efe Okeke', phone: '08012345678' }));
     expect(registrationIdentity({ full_name: 'Ada Okeke', phone: '0801' })).toBeNull();
+});
+
+test('looks up common stored phone formats for duplicate registration checks', () => {
+    expect(registrationPhoneLookupValues('+234 801 234 5678')).toEqual([
+        '+234 801 234 5678',
+        '08012345678',
+        '+2348012345678',
+        '2348012345678'
+    ]);
 });

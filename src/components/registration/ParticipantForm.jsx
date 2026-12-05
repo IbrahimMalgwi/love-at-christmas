@@ -5,16 +5,18 @@ import { firestoreService, collections } from '../../services/firestore';
 import { getOutreachYear, readRegistrationReceipt, registrationIdentity, saveRegistrationReceipt } from '../../utils/registration';
 import FormInput from '../forms/FormInput';
 
+const createEmptyFormData = () => ({
+    full_name: '',
+    phone: '',
+    address: '',
+    sex: '',
+    age: '',
+    religion: '',
+    special_needs: ''
+});
+
 const ParticipantForm = () => {
-    const [formData, setFormData] = useState({
-        full_name: '',
-        phone: '',
-        address: '',
-        sex: '',
-        age: '',
-        religion: '',
-        special_needs: ''
-    });
+    const [formData, setFormData] = useState(createEmptyFormData);
     const [errors, setErrors] = useState({});
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSubmitted, setIsSubmitted] = useState(false);
@@ -37,6 +39,12 @@ const ParticipantForm = () => {
     const sexOptions = [
         { value: 'male', label: 'Male' },
         { value: 'female', label: 'Female' }
+    ];
+    const religionOptions = [
+        { value: 'Christianity', label: 'Christianity' },
+        { value: 'Islam', label: 'Islam' },
+        { value: 'Traditional', label: 'Traditional' },
+        { value: 'Other', label: 'Other' }
     ];
 
     const validateForm = () => {
@@ -74,6 +82,12 @@ const ParticipantForm = () => {
         return Object.keys(newErrors).length === 0;
     };
 
+    const resetForm = () => {
+        setFormData(createEmptyFormData());
+        setErrors({});
+        setRememberRegistration(false);
+    };
+
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData(prev => ({
@@ -97,6 +111,11 @@ const ParticipantForm = () => {
         setIsSubmitting(true);
 
         try {
+            if (await firestoreService.hasParticipantIdentityForYear(identity, formData.phone, year)) {
+                setErrors({ submit: `A participant with this name and phone number is already registered for ${year}.` });
+                return;
+            }
+
             await firestoreService.add(collections.PARTICIPANTS, {
                 ...formData,
                 age: parseInt(formData.age),
@@ -104,16 +123,8 @@ const ParticipantForm = () => {
             });
 
             void saveRegistrationReceipt(identity, year, rememberRegistration);
+            resetForm();
             setIsSubmitted(true);
-            setFormData({
-                full_name: '',
-                phone: '',
-                address: '',
-                sex: '',
-                age: '',
-                religion: '',
-                special_needs: ''
-            });
         } catch (error) {
             console.error('Error submitting form:', error);
             setErrors({ submit: 'Failed to submit form. Please try again.' });
@@ -133,6 +144,12 @@ const ParticipantForm = () => {
                 <p className="text-sm text-muted">
                     We'll contact you with details about the event and how to receive your Christmas package.
                 </p>
+                <Button className="mt-6" onClick={() => {
+                    resetForm();
+                    setIsSubmitted(false);
+                }}>
+                    Register another participant
+                </Button>
             </Reveal>
         );
     }
@@ -202,11 +219,12 @@ const ParticipantForm = () => {
 
             <FormInput
                 label="Religion"
+                type="select"
                 name="religion"
                 value={formData.religion}
                 onChange={handleChange}
                 error={errors.religion}
-                placeholder="e.g., Christianity, Islam, Traditional, etc."
+                options={religionOptions}
                 required
             />
 
@@ -222,7 +240,7 @@ const ParticipantForm = () => {
 
             {previousYears.length > 0 && (
                 <p role="status" className="rounded-xl border border-line bg-canvas p-4 text-sm">
-                    A registration for these details was submitted on this device for {previousYears.join(', ')}. You can still submit a new registration.
+                    This device remembers a registration for these details for {previousYears.join(', ')}. Registrations for {year} are checked before submission.
                 </p>
             )}
 

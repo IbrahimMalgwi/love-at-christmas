@@ -24,6 +24,20 @@ export function registrationIdentity({ full_name, phone }) {
     return name && /^234\d{10}$/.test(number) ? `${name}|${number}` : null;
 }
 
+export function registrationPhoneLookupValues(phone) {
+    const rawPhone = String(phone ?? '').trim();
+    const digits = rawPhone.replace(/\D/g, '');
+    const nationalNumber = digits.startsWith('234') ? digits.slice(3) : digits.replace(/^0/, '');
+    if (nationalNumber.length !== 10) return rawPhone ? [rawPhone] : [];
+
+    return [...new Set([
+        rawPhone,
+        `0${nationalNumber}`,
+        `+234${nationalNumber}`,
+        `234${nationalNumber}`
+    ].filter(Boolean))];
+}
+
 async function receiptKey(identity) {
     if (!identity || !window.crypto?.subtle) return null;
     const hash = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(identity));
